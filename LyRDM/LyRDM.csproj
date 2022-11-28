@@ -144,6 +144,8 @@
     </BootstrapperPackage>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="dll\AxMSTSCLib.dll" />
+    <Content Include="dll\MSTSCLib.dll" />
     <Content Include="img\title.ico" />
     <Content Include="img\logo.png" />
     <Content Include="img\logo.ico" />
