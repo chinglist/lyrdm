@@ -50,26 +50,26 @@
             this.editItem,
             this.deleteItem});
             this.contextMenuStrip1.Name = "contextMenuStrip1";
-            this.contextMenuStrip1.Size = new System.Drawing.Size(109, 76);
+            this.contextMenuStrip1.Size = new System.Drawing.Size(101, 70);
             // 
             // newItem
             // 
             this.newItem.Name = "newItem";
-            this.newItem.Size = new System.Drawing.Size(108, 24);
+            this.newItem.Size = new System.Drawing.Size(100, 22);
             this.newItem.Text = "新建";
             this.newItem.Click += new System.EventHandler(this.newItem_Click);
             // 
             // editItem
             // 
             this.editItem.Name = "editItem";
-            this.editItem.Size = new System.Drawing.Size(108, 24);
+            this.editItem.Size = new System.Drawing.Size(100, 22);
             this.editItem.Text = "编辑";
             this.editItem.Click += new System.EventHandler(this.editItem_Click);
             // 
             // deleteItem
             // 
             this.deleteItem.Name = "deleteItem";
-            this.deleteItem.Size = new System.Drawing.Size(108, 24);
+            this.deleteItem.Size = new System.Drawing.Size(100, 22);
             this.deleteItem.Text = "删除";
             this.deleteItem.Click += new System.EventHandler(this.deleteItem_Click);
             // 
@@ -114,13 +114,13 @@
             this.cmp,
             this.un,
             this.remark});
-            this.dataGridView1.Location = new System.Drawing.Point(13, 4);
-            this.dataGridView1.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.dataGridView1.Location = new System.Drawing.Point(10, 3);
+            this.dataGridView1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.dataGridView1.Name = "dataGridView1";
             this.dataGridView1.ReadOnly = true;
             this.dataGridView1.RowHeadersWidth = 51;
             this.dataGridView1.RowTemplate.Height = 27;
-            this.dataGridView1.Size = new System.Drawing.Size(775, 434);
+            this.dataGridView1.Size = new System.Drawing.Size(581, 376);
             this.dataGridView1.TabIndex = 0;
             this.dataGridView1.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dataGridView1_CellContentClick);
             this.dataGridView1.MouseClick += new System.Windows.Forms.MouseEventHandler(this.dataGridView1_MouseClick);
@@ -128,14 +128,13 @@
             // 
             // ItemListForm
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 15F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(800, 450);
+            this.ClientSize = new System.Drawing.Size(600, 390);
             this.Controls.Add(this.dataGridView1);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
-            this.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.MaximizeBox = false;
-            this.MinimizeBox = false;
             this.Name = "ItemListForm";
             this.Text = "你的服务器全在这里啦";
             this.contextMenuStrip1.ResumeLayout(false);
