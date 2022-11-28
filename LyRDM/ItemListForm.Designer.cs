@@ -76,6 +76,7 @@
             // dataGridView1
             // 
             this.dataGridView1.AllowUserToAddRows = false;
+            this.dataGridView1.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dataGridView1.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dataGridView1.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.name,
@@ -87,6 +88,7 @@
             this.dataGridView1.MultiSelect = false;
             this.dataGridView1.Name = "dataGridView1";
             this.dataGridView1.ReadOnly = true;
+            this.dataGridView1.RowHeadersVisible = false;
             this.dataGridView1.RowHeadersWidth = 51;
             this.dataGridView1.RowTemplate.Height = 27;
             this.dataGridView1.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
@@ -103,7 +105,6 @@
             this.name.Name = "name";
             this.name.ReadOnly = true;
             this.name.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
-            this.name.Width = 125;
             // 
             // cmp
             // 
@@ -112,7 +113,6 @@
             this.cmp.Name = "cmp";
             this.cmp.ReadOnly = true;
             this.cmp.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
-            this.cmp.Width = 125;
             // 
             // un
             // 
@@ -121,7 +121,6 @@
             this.un.Name = "un";
             this.un.ReadOnly = true;
             this.un.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
-            this.un.Width = 125;
             // 
             // remark
             // 
@@ -130,7 +129,6 @@
             this.remark.Name = "remark";
             this.remark.ReadOnly = true;
             this.remark.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
-            this.remark.Width = 125;
             // 
             // ItemListForm
             // 
