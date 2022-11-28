@@ -1,0 +1,188 @@
+﻿namespace LyRDM
+{
+    partial class NewItemForm
+    {
+        /// <summary>
+        /// Required designer variable.
+        /// </summary>
+        private System.ComponentModel.IContainer components = null;
+
+        /// <summary>
+        /// Clean up any resources being used.
+        /// </summary>
+        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && (components != null))
+            {
+                components.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
+        #region Windows Form Designer generated code
+
+        /// <summary>
+        /// Required method for Designer support - do not modify
+        /// the contents of this method with the code editor.
+        /// </summary>
+        private void InitializeComponent()
+        {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(NewItemForm));
+            this.label1 = new System.Windows.Forms.Label();
+            this.label2 = new System.Windows.Forms.Label();
+            this.label3 = new System.Windows.Forms.Label();
+            this.label4 = new System.Windows.Forms.Label();
+            this.label5 = new System.Windows.Forms.Label();
+            this.name = new System.Windows.Forms.TextBox();
+            this.cmp = new System.Windows.Forms.TextBox();
+            this.un = new System.Windows.Forms.TextBox();
+            this.pwd = new System.Windows.Forms.TextBox();
+            this.remark = new System.Windows.Forms.RichTextBox();
+            this.button1 = new System.Windows.Forms.Button();
+            this.SuspendLayout();
+            // 
+            // label1
+            // 
+            this.label1.AutoSize = true;
+            this.label1.Location = new System.Drawing.Point(9, 46);
+            this.label1.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.label1.Name = "label1";
+            this.label1.Size = new System.Drawing.Size(53, 12);
+            this.label1.TabIndex = 0;
+            this.label1.Text = "机器名：";
+            // 
+            // label2
+            // 
+            this.label2.AutoSize = true;
+            this.label2.Location = new System.Drawing.Point(8, 79);
+            this.label2.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.label2.Name = "label2";
+            this.label2.Size = new System.Drawing.Size(53, 12);
+            this.label2.TabIndex = 1;
+            this.label2.Text = "登录名：";
+            // 
+            // label3
+            // 
+            this.label3.AutoSize = true;
+            this.label3.Location = new System.Drawing.Point(9, 110);
+            this.label3.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.label3.Name = "label3";
+            this.label3.Size = new System.Drawing.Size(41, 12);
+            this.label3.TabIndex = 2;
+            this.label3.Text = "密码：";
+            // 
+            // label4
+            // 
+            this.label4.AutoSize = true;
+            this.label4.Location = new System.Drawing.Point(9, 146);
+            this.label4.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.label4.Name = "label4";
+            this.label4.Size = new System.Drawing.Size(41, 12);
+            this.label4.TabIndex = 3;
+            this.label4.Text = "备注：";
+            // 
+            // label5
+            // 
+            this.label5.AutoSize = true;
+            this.label5.Location = new System.Drawing.Point(8, 16);
+            this.label5.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.label5.Name = "label5";
+            this.label5.Size = new System.Drawing.Size(41, 12);
+            this.label5.TabIndex = 4;
+            this.label5.Text = "名称：";
+            // 
+            // name
+            // 
+            this.name.Location = new System.Drawing.Point(52, 12);
+            this.name.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.name.Name = "name";
+            this.name.Size = new System.Drawing.Size(194, 21);
+            this.name.TabIndex = 5;
+            // 
+            // cmp
+            // 
+            this.cmp.Location = new System.Drawing.Point(52, 42);
+            this.cmp.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.cmp.Name = "cmp";
+            this.cmp.Size = new System.Drawing.Size(194, 21);
+            this.cmp.TabIndex = 6;
+            // 
+            // un
+            // 
+            this.un.Location = new System.Drawing.Point(52, 74);
+            this.un.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.un.Name = "un";
+            this.un.Size = new System.Drawing.Size(194, 21);
+            this.un.TabIndex = 7;
+            // 
+            // pwd
+            // 
+            this.pwd.Location = new System.Drawing.Point(52, 106);
+            this.pwd.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.pwd.Name = "pwd";
+            this.pwd.Size = new System.Drawing.Size(194, 21);
+            this.pwd.TabIndex = 8;
+            // 
+            // remark
+            // 
+            this.remark.Location = new System.Drawing.Point(52, 144);
+            this.remark.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.remark.Name = "remark";
+            this.remark.Size = new System.Drawing.Size(194, 78);
+            this.remark.TabIndex = 9;
+            this.remark.Text = "";
+            // 
+            // button1
+            // 
+            this.button1.Location = new System.Drawing.Point(106, 239);
+            this.button1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.button1.Name = "button1";
+            this.button1.Size = new System.Drawing.Size(56, 21);
+            this.button1.TabIndex = 10;
+            this.button1.Text = "确定";
+            this.button1.UseVisualStyleBackColor = true;
+            this.button1.Click += new System.EventHandler(this.button1_Click);
+            // 
+            // NewItemForm
+            // 
+            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.ClientSize = new System.Drawing.Size(254, 270);
+            this.Controls.Add(this.button1);
+            this.Controls.Add(this.remark);
+            this.Controls.Add(this.pwd);
+            this.Controls.Add(this.un);
+            this.Controls.Add(this.cmp);
+            this.Controls.Add(this.name);
+            this.Controls.Add(this.label5);
+            this.Controls.Add(this.label4);
+            this.Controls.Add(this.label3);
+            this.Controls.Add(this.label2);
+            this.Controls.Add(this.label1);
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
+            this.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.MaximizeBox = false;
+            this.MinimizeBox = false;
+            this.Name = "NewItemForm";
+            this.Text = "整个新的";
+            this.ResumeLayout(false);
+            this.PerformLayout();
+
+        }
+
+        #endregion
+
+        private System.Windows.Forms.Label label1;
+        private System.Windows.Forms.Label label2;
+        private System.Windows.Forms.Label label3;
+        private System.Windows.Forms.Label label4;
+        private System.Windows.Forms.Label label5;
+        private System.Windows.Forms.TextBox name;
+        private System.Windows.Forms.TextBox cmp;
+        private System.Windows.Forms.TextBox un;
+        private System.Windows.Forms.TextBox pwd;
+        private System.Windows.Forms.RichTextBox remark;
+        private System.Windows.Forms.Button button1;
+    }
+}
