@@ -33,11 +33,11 @@
             this.newItem = new System.Windows.Forms.ToolStripMenuItem();
             this.editItem = new System.Windows.Forms.ToolStripMenuItem();
             this.deleteItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.remark = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.un = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.cmp = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.name = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.dataGridView1 = new System.Windows.Forms.DataGridView();
+            this.name = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.cmp = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.un = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.remark = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.contextMenuStrip1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
             this.SuspendLayout();
@@ -73,38 +73,6 @@
             this.deleteItem.Text = "删除";
             this.deleteItem.Click += new System.EventHandler(this.deleteItem_Click);
             // 
-            // remark
-            // 
-            this.remark.HeaderText = "备注";
-            this.remark.MinimumWidth = 6;
-            this.remark.Name = "remark";
-            this.remark.ReadOnly = true;
-            this.remark.Width = 125;
-            // 
-            // un
-            // 
-            this.un.HeaderText = "用户名";
-            this.un.MinimumWidth = 6;
-            this.un.Name = "un";
-            this.un.ReadOnly = true;
-            this.un.Width = 125;
-            // 
-            // cmp
-            // 
-            this.cmp.HeaderText = "计算机";
-            this.cmp.MinimumWidth = 6;
-            this.cmp.Name = "cmp";
-            this.cmp.ReadOnly = true;
-            this.cmp.Width = 125;
-            // 
-            // name
-            // 
-            this.name.HeaderText = "名称";
-            this.name.MinimumWidth = 6;
-            this.name.Name = "name";
-            this.name.ReadOnly = true;
-            this.name.Width = 125;
-            // 
             // dataGridView1
             // 
             this.dataGridView1.AllowUserToAddRows = false;
@@ -115,16 +83,54 @@
             this.un,
             this.remark});
             this.dataGridView1.Location = new System.Drawing.Point(10, 3);
-            this.dataGridView1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.dataGridView1.Margin = new System.Windows.Forms.Padding(2);
+            this.dataGridView1.MultiSelect = false;
             this.dataGridView1.Name = "dataGridView1";
             this.dataGridView1.ReadOnly = true;
             this.dataGridView1.RowHeadersWidth = 51;
             this.dataGridView1.RowTemplate.Height = 27;
+            this.dataGridView1.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dataGridView1.Size = new System.Drawing.Size(581, 376);
             this.dataGridView1.TabIndex = 0;
             this.dataGridView1.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dataGridView1_CellContentClick);
             this.dataGridView1.MouseClick += new System.Windows.Forms.MouseEventHandler(this.dataGridView1_MouseClick);
             this.dataGridView1.MouseDoubleClick += new System.Windows.Forms.MouseEventHandler(this.dataGridView1_MouseDoubleClick);
+            // 
+            // name
+            // 
+            this.name.HeaderText = "名称";
+            this.name.MinimumWidth = 6;
+            this.name.Name = "name";
+            this.name.ReadOnly = true;
+            this.name.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            this.name.Width = 125;
+            // 
+            // cmp
+            // 
+            this.cmp.HeaderText = "计算机";
+            this.cmp.MinimumWidth = 6;
+            this.cmp.Name = "cmp";
+            this.cmp.ReadOnly = true;
+            this.cmp.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            this.cmp.Width = 125;
+            // 
+            // un
+            // 
+            this.un.HeaderText = "用户名";
+            this.un.MinimumWidth = 6;
+            this.un.Name = "un";
+            this.un.ReadOnly = true;
+            this.un.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            this.un.Width = 125;
+            // 
+            // remark
+            // 
+            this.remark.HeaderText = "备注";
+            this.remark.MinimumWidth = 6;
+            this.remark.Name = "remark";
+            this.remark.ReadOnly = true;
+            this.remark.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            this.remark.Width = 125;
             // 
             // ItemListForm
             // 
@@ -133,7 +139,7 @@
             this.ClientSize = new System.Drawing.Size(600, 390);
             this.Controls.Add(this.dataGridView1);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
-            this.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.Margin = new System.Windows.Forms.Padding(2);
             this.MaximizeBox = false;
             this.Name = "ItemListForm";
             this.Text = "你的服务器全在这里啦";
@@ -148,11 +154,11 @@
         private System.Windows.Forms.ToolStripMenuItem newItem;
         private System.Windows.Forms.ToolStripMenuItem editItem;
         private System.Windows.Forms.ToolStripMenuItem deleteItem;
-        private System.Windows.Forms.DataGridViewTextBoxColumn remark;
-        private System.Windows.Forms.DataGridViewTextBoxColumn un;
-        private System.Windows.Forms.DataGridViewTextBoxColumn cmp;
-        private System.Windows.Forms.DataGridViewTextBoxColumn name;
         private System.Windows.Forms.DataGridView dataGridView1;
+        private System.Windows.Forms.DataGridViewTextBoxColumn name;
+        private System.Windows.Forms.DataGridViewTextBoxColumn cmp;
+        private System.Windows.Forms.DataGridViewTextBoxColumn un;
+        private System.Windows.Forms.DataGridViewTextBoxColumn remark;
     }
 }
 

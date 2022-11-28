@@ -38,7 +38,7 @@ namespace LyRDM
         }
 
 
-      
+
 
         private void dataGridView1_MouseClick(object sender, MouseEventArgs e)
         {
@@ -90,14 +90,7 @@ namespace LyRDM
 
         private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (this.dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].GetType() == typeof(DataGridViewCheckBoxCell))
-            {
-                for (int i = 0; i < this.dataGridView1.RowCount; i++)
-                {
-                    this.dataGridView1.Rows[i].Cells[e.ColumnIndex].Value = false;
-                }
-                this.dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].Value = true;
-            }
+ 
         }
     }
 }
