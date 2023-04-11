@@ -109,7 +109,10 @@ namespace LyRDM
                 {
                     instance.Show();
                 }
+                instance.WindowState = FormWindowState.Maximized;
+                instance.Activate();
                 instance.AddItem(items);
+                
             }
         }
     }

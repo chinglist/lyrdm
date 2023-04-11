@@ -41,6 +41,7 @@ namespace LyRDM
             rdpClient.Height = Screen.PrimaryScreen.WorkingArea.Height;
             tabPage.Controls.Add(rdpClient);
             tabControl1.TabPages.Add(tabPage);
+            tabControl1.SelectedTab = tabPage;
             showRdp(rdpClient, item);
             items.Add(item.id, rdpClient);
         }
