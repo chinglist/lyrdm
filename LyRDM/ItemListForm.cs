@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -26,10 +27,16 @@ namespace LyRDM
 
         private void fillGrid()
         {
+
             this.dataGridView1.Rows.Clear();
+            this.dataGridView1.Columns.Add(this.addImageButton());
+            this.dataGridView1.Columns["run"].Width = 30;
+            this.dataGridView1.Columns["run"].DisplayIndex = 0;
+
             foreach (var item in configModel?.items ?? new List<ConfigModel.Items>())
             {
                 var i = this.dataGridView1.Rows.Add();
+
                 this.dataGridView1.Rows[i].Cells["name"].Value = item.name;
                 this.dataGridView1.Rows[i].Cells["cmp"].Value = item.address;
                 this.dataGridView1.Rows[i].Cells["un"].Value = item.un;
@@ -37,6 +44,18 @@ namespace LyRDM
             }
         }
 
+
+        private DataGridViewImageColumn addImageButton()
+        {
+            string path = Path.Combine(Environment.CurrentDirectory, "img", "run.png");
+            Bitmap image = new Bitmap(path);
+            DataGridViewImageColumn iconColumn = new DataGridViewImageColumn();
+
+            iconColumn.Image = image;
+            iconColumn.Name = "run";
+            iconColumn.HeaderText = "";
+            return iconColumn;
+        }
 
 
 
@@ -46,6 +65,8 @@ namespace LyRDM
             {
                 contextMenuStrip1.Show(MousePosition.X, MousePosition.Y);
             }
+
+
         }
 
         private void newItem_Click(object sender, EventArgs e)
@@ -75,22 +96,21 @@ namespace LyRDM
         }
 
 
-        private void dataGridView1_MouseDoubleClick(object sender, MouseEventArgs e)
-        {
-            var index = this.dataGridView1.CurrentRow.Index;
-            var items = this.configModel.items[index];
 
-            var instance = Singleton<RDPDesktop>.Instance;
-            if (instance.ShowState)
-            {
-                instance.Show();
-            }
-            instance.AddItem(items);
-        }
 
         private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
- 
+            if (e.ColumnIndex == 4)
+            {
+                var items = this.configModel.items[e.RowIndex];
+
+                var instance = Singleton<RDPDesktop>.Instance;
+                if (instance.ShowState)
+                {
+                    instance.Show();
+                }
+                instance.AddItem(items);
+            }
         }
     }
 }

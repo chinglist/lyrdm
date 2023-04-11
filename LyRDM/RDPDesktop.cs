@@ -15,7 +15,7 @@ namespace LyRDM
     public partial class RDPDesktop : Form
     {
         public bool ShowState = false;
-        private Dictionary<AxMsRdpClient8NotSafeForScripting, ConfigModel.Items> items = new Dictionary<AxMsRdpClient8NotSafeForScripting, ConfigModel.Items>();
+        private Dictionary<Guid, AxMsRdpClient8NotSafeForScripting> items = new Dictionary<Guid, AxMsRdpClient8NotSafeForScripting>();
         public RDPDesktop()
         {
             InitializeComponent();
@@ -24,11 +24,11 @@ namespace LyRDM
             this.WindowState = FormWindowState.Maximized;
         }
 
-        
+
 
         public void AddItem(ConfigModel.Items item)
         {
-            if (items.Values.Contains(item))
+            if (items.ContainsKey(item.id))
             {
                 return;
             }
@@ -42,7 +42,7 @@ namespace LyRDM
             tabPage.Controls.Add(rdpClient);
             tabControl1.TabPages.Add(tabPage);
             showRdp(rdpClient, item);
-            items.Add(rdpClient, item);
+            items.Add(item.id, rdpClient);
         }
 
         private void closeRDP(AxMsRdpClient8NotSafeForScripting rdpClient)
@@ -53,8 +53,8 @@ namespace LyRDM
                 {
                     rdpClient.Disconnect();
                 }
-
-                this.items.Remove(rdpClient);
+                var rdp = this.items.FirstOrDefault(a => a.Value == rdpClient);
+                this.items.Remove(rdp.Key);
             }
             catch (Exception e)
             {

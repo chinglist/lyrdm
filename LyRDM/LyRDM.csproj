@@ -146,9 +146,14 @@
   <ItemGroup>
     <Content Include="dll\AxMSTSCLib.dll" />
     <Content Include="dll\MSTSCLib.dll" />
+    <Content Include="img\run.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
     <Content Include="img\title.ico" />
     <Content Include="img\logo.png" />
-    <Content Include="img\logo.ico" />
+    <Content Include="img\logo.ico">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
     <Content Include="logo.ico" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

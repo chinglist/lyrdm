@@ -96,10 +96,10 @@
             this.dataGridView1.TabIndex = 0;
             this.dataGridView1.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dataGridView1_CellContentClick);
             this.dataGridView1.MouseClick += new System.Windows.Forms.MouseEventHandler(this.dataGridView1_MouseClick);
-            this.dataGridView1.MouseDoubleClick += new System.Windows.Forms.MouseEventHandler(this.dataGridView1_MouseDoubleClick);
             // 
             // name
             // 
+            this.name.FillWeight = 93.27411F;
             this.name.HeaderText = "名称";
             this.name.MinimumWidth = 6;
             this.name.Name = "name";
@@ -108,6 +108,7 @@
             // 
             // cmp
             // 
+            this.cmp.FillWeight = 93.27411F;
             this.cmp.HeaderText = "计算机";
             this.cmp.MinimumWidth = 6;
             this.cmp.Name = "cmp";
@@ -116,6 +117,7 @@
             // 
             // un
             // 
+            this.un.FillWeight = 93.27411F;
             this.un.HeaderText = "用户名";
             this.un.MinimumWidth = 6;
             this.un.Name = "un";
@@ -124,6 +126,7 @@
             // 
             // remark
             // 
+            this.remark.FillWeight = 93.27411F;
             this.remark.HeaderText = "备注";
             this.remark.MinimumWidth = 6;
             this.remark.Name = "remark";
