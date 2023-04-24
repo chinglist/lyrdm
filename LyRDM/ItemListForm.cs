@@ -27,12 +27,7 @@ namespace LyRDM
 
         private void fillGrid()
         {
-
             this.dataGridView1.Rows.Clear();
-            //this.dataGridView1.Columns.Add(this.addImageButton());
-            //this.dataGridView1.Columns["run"].Width = 30;
-            //this.dataGridView1.Columns["run"].DisplayIndex = 0;
-
             foreach (var item in configModel?.items ?? new List<ConfigModel.Items>())
             {
                 var i = this.dataGridView1.Rows.Add();
