@@ -37,6 +37,7 @@ namespace LyRDM
                 this.dataGridView1.Rows[i].Cells["remark"].Value = item.remark;
             }
             setImageButton(this.dataGridView1.Columns[0] as DataGridViewImageColumn);
+            this.dataGridView1.ClearSelection();
         }
 
 
