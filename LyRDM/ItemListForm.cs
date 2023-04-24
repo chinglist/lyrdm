@@ -29,28 +29,27 @@ namespace LyRDM
         {
 
             this.dataGridView1.Rows.Clear();
-            this.dataGridView1.Columns.Add(this.addImageButton());
-            this.dataGridView1.Columns["run"].Width = 30;
-            this.dataGridView1.Columns["run"].DisplayIndex = 0;
+            //this.dataGridView1.Columns.Add(this.addImageButton());
+            //this.dataGridView1.Columns["run"].Width = 30;
+            //this.dataGridView1.Columns["run"].DisplayIndex = 0;
 
             foreach (var item in configModel?.items ?? new List<ConfigModel.Items>())
             {
                 var i = this.dataGridView1.Rows.Add();
-
                 this.dataGridView1.Rows[i].Cells["name"].Value = item.name;
                 this.dataGridView1.Rows[i].Cells["cmp"].Value = item.address;
                 this.dataGridView1.Rows[i].Cells["un"].Value = item.un;
                 this.dataGridView1.Rows[i].Cells["remark"].Value = item.remark;
             }
+            setImageButton(this.dataGridView1.Columns[0] as DataGridViewImageColumn);
         }
 
 
-        private DataGridViewImageColumn addImageButton()
+        private DataGridViewImageColumn setImageButton(DataGridViewImageColumn iconColumn)
         {
             string path = Path.Combine(Environment.CurrentDirectory, "img", "run.png");
             Bitmap image = new Bitmap(path);
-            DataGridViewImageColumn iconColumn = new DataGridViewImageColumn();
-
+            iconColumn.Width = 30;
             iconColumn.Image = image;
             iconColumn.Name = "run";
             iconColumn.HeaderText = "";
@@ -100,7 +99,7 @@ namespace LyRDM
 
         private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.ColumnIndex == 4)
+            if (e.ColumnIndex == 0)
             {
                 var items = this.configModel.items[e.RowIndex];
 
@@ -112,8 +111,13 @@ namespace LyRDM
                 instance.WindowState = FormWindowState.Maximized;
                 instance.Activate();
                 instance.AddItem(items);
-                
+
             }
+        }
+
+        private void dataGridView1_RowStateChanged(object sender, DataGridViewRowStateChangedEventArgs e)
+        {
+            //e.Row.Selected = false;
         }
     }
 }
