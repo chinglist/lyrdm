@@ -68,10 +68,11 @@ namespace LyRDM
         {
             var host_port = item.address.Split(':');
             rdpClient.Server = host_port[0];
-            rdpClient.AdvancedSettings2.RDPPort = int.Parse(host_port[1]);
+            rdpClient.AdvancedSettings2.RDPPort = string.IsNullOrWhiteSpace(host_port[1]) ? 3389 : int.Parse(host_port[1]);
             rdpClient.UserName = item.un;
             rdpClient.AdvancedSettings2.ClearTextPassword = item.pwd;
-            var clientNonScriptable = (IMsRdpClientNonScriptable5)rdpClient.GetOcx();
+            rdpClient.AdvancedSettings9.SmartSizing = true;
+            //var clientNonScriptable = (IMsRdpClientNonScriptable5)rdpClient.GetOcx();
             //这是非常关键的一个属性设置 启用远程连接后是否把链接结果投射到该控件中
             rdpClient.AdvancedSettings9.EnableCredSspSupport = true;
             rdpClient.ConnectingText = $"正在连接[{item.name}]，请稍等... ";
