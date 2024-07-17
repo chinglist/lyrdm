@@ -119,18 +119,7 @@ namespace LyRDM
         private void dataGridView1_MouseMove(object sender, MouseEventArgs e)
         {
             int columnIndex = dataGridView1.HitTest(e.X, e.Y).ColumnIndex;
-
-            // 检查鼠标是否在第0列上
-            if (columnIndex == 0)
-            {
-                // 更改鼠标样式
-                dataGridView1.Cursor = Cursors.Hand;
-            }
-            else
-            {
-                // 恢复原始鼠标样式
-                dataGridView1.Cursor = Cursors.Default;
-            }
+            dataGridView1.Cursor = (columnIndex == 0) ? Cursors.Hand : Cursors.Default;
         }
     }
 }
