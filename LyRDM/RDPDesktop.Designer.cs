@@ -51,7 +51,7 @@
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Margin = new System.Windows.Forms.Padding(2);
             this.Name = "RDPDesktop";
-            this.Text = "全在这啦";
+            this.Text = "整活";
             this.FormClosed += new System.Windows.Forms.FormClosedEventHandler(this.RDPDesktop_FormClosed);
             this.ResumeLayout(false);
 

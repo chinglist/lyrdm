@@ -36,6 +36,9 @@ namespace LyRDM
             TabPage tabPage = new TabPage(item.name);
             tabControl1.Dock = DockStyle.Fill;
             var rdpClient = new AxMsRdpClient8NotSafeForScripting();
+
+            string version = typeof(IMsRdpClient).Assembly.GetName().Version.ToString();
+
             rdpClient.Dock = DockStyle.Fill;
             rdpClient.Width = Screen.PrimaryScreen.WorkingArea.Width;
             rdpClient.Height = Screen.PrimaryScreen.WorkingArea.Height;
