@@ -21,6 +21,7 @@ namespace LyRDM
         ConfigModel configModel = null;
         private void initView()
         {
+            this.StartPosition = FormStartPosition.CenterScreen;
             this.configModel = ConfigManager.LoadConfig();
             this.fillGrid();
         }
@@ -98,6 +99,15 @@ namespace LyRDM
             if (e.ColumnIndex == 0)
             {
                 var items = this.configModel.items[e.RowIndex];
+
+                if (items.conectCheck)
+                {
+                    DialogResult result = MessageBox.Show("您确认要连接吗？", "警告", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning);
+                    if (result != DialogResult.OK)
+                    {
+                        return;
+                    }
+                }
 
                 var instance = Singleton<RDPDesktop>.Instance;
                 if (instance.ShowState)

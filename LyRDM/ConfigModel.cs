@@ -17,6 +17,7 @@ namespace LyRDM
             public string address { get; set; }
             public string pwd { get; set; }
             public string remark { get; set; }
+            public bool conectCheck { get; set; }
         }
 
     }

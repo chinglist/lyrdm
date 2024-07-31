@@ -23,10 +23,12 @@ namespace LyRDM
             this.un.Text = this.item.un;
             this.pwd.Text = this.item.pwd;
             this.remark.Text = this.item.remark;
+            this.checkBox1.Checked = this.item.conectCheck;
         }
 
         public NewItemForm()
         {
+            this.StartPosition = FormStartPosition.CenterScreen;
             InitializeComponent();
         }
 
@@ -56,7 +58,7 @@ namespace LyRDM
             edit_item.pwd = pwd;
             edit_item.remark = remark;
             edit_item.un = un;
-
+            edit_item.conectCheck = this.checkBox1.Checked;
 
             ConfigManager.SaveConfig(config);
 
@@ -82,7 +84,8 @@ namespace LyRDM
                 name = name,
                 pwd = pwd,
                 remark = remark,
-                un = un
+                un = un,
+                conectCheck = this.checkBox1.Checked,
             });
             ConfigManager.SaveConfig(config);
         }
