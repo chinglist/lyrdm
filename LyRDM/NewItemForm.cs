@@ -53,7 +53,7 @@ namespace LyRDM
             var config = ConfigManager.LoadConfig();
             var edit_item = config.items.Find(a => a.address == this.item.address);
             edit_item.id = Guid.NewGuid();
-            edit_item.address = cmp;
+            edit_item.address = cmp.Contains(":") ? $"{cmp}:3389" : cmp;
             edit_item.name = name;
             edit_item.pwd = pwd;
             edit_item.remark = remark;
@@ -80,7 +80,7 @@ namespace LyRDM
             config.items.Add(new ConfigModel.Items()
             {
                 id = Guid.NewGuid(),
-                address = cmp,
+                address = cmp.Contains(":") ? $"{cmp}:3389" : cmp,
                 name = name,
                 pwd = pwd,
                 remark = remark,
