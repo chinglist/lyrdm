@@ -41,6 +41,8 @@
             this.remark = new System.Windows.Forms.RichTextBox();
             this.button1 = new System.Windows.Forms.Button();
             this.checkBox1 = new System.Windows.Forms.CheckBox();
+            this.port = new System.Windows.Forms.TextBox();
+            this.label6 = new System.Windows.Forms.Label();
             this.SuspendLayout();
             // 
             // label1
@@ -106,7 +108,7 @@
             this.cmp.Location = new System.Drawing.Point(52, 46);
             this.cmp.Margin = new System.Windows.Forms.Padding(2);
             this.cmp.Name = "cmp";
-            this.cmp.Size = new System.Drawing.Size(194, 20);
+            this.cmp.Size = new System.Drawing.Size(124, 20);
             this.cmp.TabIndex = 6;
             // 
             // un
@@ -155,11 +157,30 @@
             this.checkBox1.Text = "连接提醒";
             this.checkBox1.UseVisualStyleBackColor = true;
             // 
+            // port
+            // 
+            this.port.Location = new System.Drawing.Point(193, 46);
+            this.port.Name = "port";
+            this.port.Size = new System.Drawing.Size(49, 20);
+            this.port.TabIndex = 12;
+            this.port.Text = "3389";
+            // 
+            // label6
+            // 
+            this.label6.AutoSize = true;
+            this.label6.Location = new System.Drawing.Point(181, 50);
+            this.label6.Name = "label6";
+            this.label6.Size = new System.Drawing.Size(10, 13);
+            this.label6.TabIndex = 13;
+            this.label6.Text = ":";
+            // 
             // NewItemForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(254, 319);
+            this.Controls.Add(this.label6);
+            this.Controls.Add(this.port);
             this.Controls.Add(this.checkBox1);
             this.Controls.Add(this.button1);
             this.Controls.Add(this.remark);
@@ -197,5 +218,7 @@
         private System.Windows.Forms.RichTextBox remark;
         private System.Windows.Forms.Button button1;
         private System.Windows.Forms.CheckBox checkBox1;
+        private System.Windows.Forms.TextBox port;
+        private System.Windows.Forms.Label label6;
     }
 }

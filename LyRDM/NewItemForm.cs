@@ -17,9 +17,10 @@ namespace LyRDM
         public NewItemForm(ConfigModel.Items item) : this()
         {
             this.item = item;
-
+            var addr_port = this.item.address.Split(':');
             this.name.Text = this.item.name;
-            this.cmp.Text = this.item.address;
+            this.cmp.Text = addr_port[0];
+            this.port.Text = addr_port[1];
             this.un.Text = this.item.un;
             this.pwd.Text = this.item.pwd;
             this.remark.Text = this.item.remark;
@@ -50,10 +51,11 @@ namespace LyRDM
             string un = this.un.Text.Trim();
             string pwd = this.pwd.Text.Trim();
             string remark = this.remark.Text.Trim();
+            string port = this.port.Text.Trim();
             var config = ConfigManager.LoadConfig();
             var edit_item = config.items.Find(a => a.address == this.item.address);
             edit_item.id = Guid.NewGuid();
-            edit_item.address = cmp.Contains(":") ? $"{cmp}:3389" : cmp;
+            edit_item.address = $"{cmp}:{port}";
             edit_item.name = name;
             edit_item.pwd = pwd;
             edit_item.remark = remark;
@@ -73,6 +75,7 @@ namespace LyRDM
             string un = this.un.Text.Trim();
             string pwd = this.pwd.Text.Trim();
             string remark = this.remark.Text.Trim();
+            string prot = this.port.Text.Trim();
 
 
             var config = ConfigManager.LoadConfig() ?? new ConfigModel();
@@ -80,7 +83,7 @@ namespace LyRDM
             config.items.Add(new ConfigModel.Items()
             {
                 id = Guid.NewGuid(),
-                address = cmp.Contains(":") ? $"{cmp}:3389" : cmp,
+                address = $"{cmp}:{port}",
                 name = name,
                 pwd = pwd,
                 remark = remark,
