@@ -33,16 +33,12 @@ namespace LyRDM
             var config = Path.Combine(Environment.CurrentDirectory, "config.json");
             if (!File.Exists(config))
             {
-                StreamWriter sw = File.CreateText(config);
-                sw?.Close();
-                sw?.Dispose();
-
+                using (StreamWriter sw = File.CreateText(config)) ;
             }
-            StreamWriter swt = new StreamWriter(config, false, Encoding.UTF8);
-            swt.WriteLine(json);
-
-            swt?.Close();
-            swt?.Dispose();
+            using (StreamWriter swt = new StreamWriter(config, false, Encoding.UTF8))
+            {
+                swt.WriteLine(json);
+            }
 
             LoadConfig();
 
