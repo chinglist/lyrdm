@@ -47,7 +47,7 @@ namespace LyRDM
         private void ModifyExist()
         {
             string name = this.name.Text.Trim();
-            string cmp = this.cmp.Text.Trim();
+            string cmp = this.cmp.Text.Trim(); 
             string un = this.un.Text.Trim();
             string pwd = this.pwd.Text.Trim();
             string remark = this.remark.Text.Trim();
