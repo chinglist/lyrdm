@@ -61,8 +61,6 @@ namespace LyRDM
             {
                 contextMenuStrip1.Show(MousePosition.X, MousePosition.Y);
             }
-
-
         }
 
         private void newItem_Click(object sender, EventArgs e)
