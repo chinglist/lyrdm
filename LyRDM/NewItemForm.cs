@@ -75,7 +75,7 @@ namespace LyRDM
             string un = this.un.Text.Trim();
             string pwd = this.pwd.Text.Trim();
             string remark = this.remark.Text.Trim();
-            string prot = this.port.Text.Trim();
+            string port = this.port.Text.Trim();
 
 
             var config = ConfigManager.LoadConfig() ?? new ConfigModel();
