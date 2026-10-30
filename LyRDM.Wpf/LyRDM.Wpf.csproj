@@ -10,6 +10,7 @@
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <ApplicationIcon>logo.ico</ApplicationIcon>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
     <LangVersion>7.3</LangVersion>
   </PropertyGroup>
 
@@ -27,6 +28,7 @@
       <Private>true</Private>
     </Reference>
     <Reference Include="WindowsFormsIntegration" />
+    <Reference Include="Microsoft.CSharp" />
   </ItemGroup>
 
 </Project>
