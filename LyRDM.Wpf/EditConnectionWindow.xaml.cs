@@ -1,0 +1,99 @@
+using System;
+using System.Windows;
+
+namespace LyRDM.Wpf
+{
+    public partial class EditConnectionWindow : Window
+    {
+        private readonly ConfigModel.Items _existing;
+
+        public EditConnectionWindow(ConfigModel.Items existing)
+        {
+            InitializeComponent();
+            _existing = existing;
+
+            if (existing != null)
+            {
+                TitleText.Text = "编辑远程桌面连接";
+                Title = "编辑连接";
+                var parts = (existing.address ?? ":").Split(':');
+                NameBox.Text = existing.name;
+                HostBox.Text = parts.Length > 0 ? parts[0] : "";
+                PortBox.Text = parts.Length > 1 && !string.IsNullOrWhiteSpace(parts[1]) ? parts[1] : "3389";
+                UserBox.Text = existing.un;
+                PwdBox.Password = existing.pwd;
+                RemarkBox.Text = existing.remark;
+                ConfirmBox.IsChecked = existing.conectCheck;
+            }
+        }
+
+        private void Cancel_Click(object sender, RoutedEventArgs e)
+        {
+            DialogResult = false;
+            Close();
+        }
+
+        private void Save_Click(object sender, RoutedEventArgs e)
+        {
+            var name = NameBox.Text.Trim();
+            var host = HostBox.Text.Trim();
+            var port = PortBox.Text.Trim();
+            var user = UserBox.Text.Trim();
+            var pwd = PwdBox.Password;
+            var remark = RemarkBox.Text.Trim();
+
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                MessageBox.Show("请填写连接名称。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                NameBox.Focus();
+                return;
+            }
+            if (string.IsNullOrWhiteSpace(host))
+            {
+                MessageBox.Show("请填写主机地址。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                HostBox.Focus();
+                return;
+            }
+            if (string.IsNullOrWhiteSpace(port) || !int.TryParse(port, out _))
+            {
+                port = "3389";
+            }
+
+            var cfg = ConfigManager.LoadConfig();
+            cfg.items = cfg.items ?? new System.Collections.Generic.List<ConfigModel.Items>();
+
+            if (_existing == null)
+            {
+                cfg.items.Add(new ConfigModel.Items
+                {
+                    id = Guid.NewGuid(),
+                    name = name,
+                    address = $"{host}:{port}",
+                    un = user,
+                    pwd = pwd,
+                    remark = remark,
+                    conectCheck = ConfirmBox.IsChecked == true
+                });
+            }
+            else
+            {
+                var target = cfg.items.Find(a => a.id == _existing.id);
+                if (target == null)
+                {
+                    target = _existing;
+                    cfg.items.Add(target);
+                }
+                target.name = name;
+                target.address = $"{host}:{port}";
+                target.un = user;
+                target.pwd = pwd;
+                target.remark = remark;
+                target.conectCheck = ConfirmBox.IsChecked == true;
+            }
+
+            ConfigManager.SaveConfig(cfg);
+            DialogResult = true;
+            Close();
+        }
+    }
+}

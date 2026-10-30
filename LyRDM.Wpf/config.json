@@ -1,0 +1,49 @@
+{
+  "items": [
+    {
+      "id": "a1f3c8e2-1b4d-4c7a-9e21-3b6f5d8c9a01",
+      "un": "administrator",
+      "name": "生产服务器 Web-01",
+      "address": "192.168.1.10:3389",
+      "pwd": "P@ssw0rd2026",
+      "remark": "北京机房 · 主站点前端服务器",
+      "conectCheck": false
+    },
+    {
+      "id": "b2e4d9f3-2c5e-4d8b-af32-4c7a6e0d1b02",
+      "un": "dba",
+      "name": "测试数据库 DB-Test",
+      "address": "10.0.0.23:3389",
+      "pwd": "test@1234",
+      "remark": "预发布环境 · 请勿写入真实数据",
+      "conectCheck": true
+    },
+    {
+      "id": "c3f5e0a4-3d6f-4e9c-b043-5d8a7f1e2c03",
+      "un": "user",
+      "name": "办公桌面 Office-PC",
+      "address": "192.168.1.50:3389",
+      "pwd": "office2026",
+      "remark": "行政部工位电脑",
+      "conectCheck": false
+    },
+    {
+      "id": "d4a6f1b5-4e7a-4f0d-c154-6e9b8a2f3d04",
+      "un": "ops",
+      "name": "运维跳板机 Bastion",
+      "address": "172.16.0.5:3389",
+      "pwd": "Jump#8821",
+      "remark": "统一入口 · 连接前需二次确认",
+      "conectCheck": true
+    },
+    {
+      "id": "e5b7f2c6-5f8b-501e-d265-7f0a9c3b4e05",
+      "un": "root",
+      "name": "异地备份节点 BK-Node",
+      "address": "203.0.113.88:3389",
+      "pwd": "Bk@node!99",
+      "remark": "上海灾备中心",
+      "conectCheck": false
+    }
+  ]
+}

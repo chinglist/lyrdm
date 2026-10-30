@@ -1,0 +1,110 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+
+namespace LyRDM.Wpf
+{
+    public partial class MainWindow : Window
+    {
+        private List<ConfigModel.Items> _allItems = new List<ConfigModel.Items>();
+        private RdpWindow _rdpWindow;
+
+        public MainWindow()
+        {
+            InitializeComponent();
+            Loaded += MainWindow_Loaded;
+        }
+
+        private void MainWindow_Loaded(object sender, RoutedEventArgs e)
+        {
+            RefreshCards();
+        }
+
+        private void RefreshCards()
+        {
+            var cfg = ConfigManager.LoadConfig();
+            _allItems = cfg?.items ?? new List<ConfigModel.Items>();
+            ApplyFilter(SearchBox.Text);
+        }
+
+        private void ApplyFilter(string keyword)
+        {
+            CardsPanel.Children.Clear();
+            var kw = (keyword ?? "").Trim().ToLower();
+            var list = _allItems.Where(it =>
+                string.IsNullOrEmpty(kw) ||
+                (it.name ?? "").ToLower().Contains(kw) ||
+                (it.address ?? "").ToLower().Contains(kw) ||
+                (it.remark ?? "").ToLower().Contains(kw) ||
+                (it.un ?? "").ToLower().Contains(kw)
+            ).ToList();
+
+            CountText.Text = $"共 {_allItems.Count} 个连接" + (list.Count != _allItems.Count ? $"，匹配 {list.Count} 个" : "");
+            EmptyState.Visibility = _allItems.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+
+            foreach (var item in list)
+            {
+                var card = new ConnectionCard(item);
+                card.ConnectRequested += Card_ConnectRequested;
+                card.EditRequested += Card_EditRequested;
+                card.DeleteRequested += Card_DeleteRequested;
+                CardsPanel.Children.Add(card);
+            }
+        }
+
+        private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            ApplyFilter(SearchBox.Text);
+        }
+
+        private void NewBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var dlg = new EditConnectionWindow(null);
+            if (dlg.ShowDialog() == true)
+            {
+                RefreshCards();
+            }
+        }
+
+        private void Card_ConnectRequested(object sender, ConfigModel.Items item)
+        {
+            if (item.conectCheck)
+            {
+                var result = MessageBox.Show($"您确认要连接 [{item.name}] 吗？", "连接确认",
+                    MessageBoxButton.OKCancel, MessageBoxImage.Warning);
+                if (result != MessageBoxResult.OK) return;
+            }
+
+            if (_rdpWindow == null || !_rdpWindow.IsLoaded)
+            {
+                _rdpWindow = new RdpWindow();
+                _rdpWindow.Closed += (s, ev) => { _rdpWindow = null; };
+                _rdpWindow.Show();
+            }
+            _rdpWindow.Activate();
+            _rdpWindow.Connect(item);
+        }
+
+        private void Card_EditRequested(object sender, ConfigModel.Items item)
+        {
+            var dlg = new EditConnectionWindow(item);
+            if (dlg.ShowDialog() == true)
+            {
+                RefreshCards();
+            }
+        }
+
+        private void Card_DeleteRequested(object sender, ConfigModel.Items item)
+        {
+            var result = MessageBox.Show($"确定要删除连接 [{item.name}] 吗？此操作不可恢复。", "删除确认",
+                MessageBoxButton.OKCancel, MessageBoxImage.Question);
+            if (result != MessageBoxResult.OK) return;
+
+            var cfg = ConfigManager.LoadConfig();
+            cfg.items.RemoveAll(a => a.id == item.id);
+            ConfigManager.SaveConfig(cfg);
+            RefreshCards();
+        }
+    }
+}
