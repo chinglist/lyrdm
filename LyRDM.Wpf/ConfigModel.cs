@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Newtonsoft.Json;
 
 namespace LyRDM.Wpf
 {
@@ -10,12 +11,21 @@ namespace LyRDM.Wpf
         public class Items
         {
             public Guid id { get; set; }
-            public string un { get; set; }
+
+            // 保留与旧 config.json 的字段名兼容
+            [JsonProperty("un")]
+            public string username { get; set; }
+
             public string name { get; set; }
             public string address { get; set; }
-            public string pwd { get; set; }
+
+            [JsonProperty("pwd")]
+            public string password { get; set; }
+
             public string remark { get; set; }
-            public bool conectCheck { get; set; }
+
+            [JsonProperty("conectCheck")]
+            public bool confirmConnect { get; set; }
         }
     }
 }

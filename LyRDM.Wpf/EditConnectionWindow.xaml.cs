@@ -20,10 +20,10 @@ namespace LyRDM.Wpf
                 NameBox.Text = existing.name;
                 HostBox.Text = parts.Length > 0 ? parts[0] : "";
                 PortBox.Text = parts.Length > 1 && !string.IsNullOrWhiteSpace(parts[1]) ? parts[1] : "3389";
-                UserBox.Text = existing.un;
-                PwdBox.Password = existing.pwd;
+                UserBox.Text = existing.username;
+                PwdBox.Password = existing.password;
                 RemarkBox.Text = existing.remark;
-                ConfirmBox.IsChecked = existing.conectCheck;
+                ConfirmBox.IsChecked = existing.confirmConnect;
             }
         }
 
@@ -69,10 +69,10 @@ namespace LyRDM.Wpf
                     id = Guid.NewGuid(),
                     name = name,
                     address = $"{host}:{port}",
-                    un = user,
-                    pwd = pwd,
+                    username = user,
+                    password = pwd,
                     remark = remark,
-                    conectCheck = ConfirmBox.IsChecked == true
+                    confirmConnect = ConfirmBox.IsChecked == true
                 });
             }
             else
@@ -85,10 +85,10 @@ namespace LyRDM.Wpf
                 }
                 target.name = name;
                 target.address = $"{host}:{port}";
-                target.un = user;
-                target.pwd = pwd;
+                target.username = user;
+                target.password = pwd;
                 target.remark = remark;
-                target.conectCheck = ConfirmBox.IsChecked == true;
+                target.confirmConnect = ConfirmBox.IsChecked == true;
             }
 
             ConfigManager.SaveConfig(cfg);

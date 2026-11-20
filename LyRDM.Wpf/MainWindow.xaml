@@ -55,7 +55,7 @@
             <StackPanel>
                 <TextBlock x:Name="CountText" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource SubTextBrush}"
                            Margin="2,0,0,16"/>
-                <WrapPanel x:Name="CardsPanel" Orientation="Horizontal"/>
+                <WrapPanel x:Name="CardsPanel" Orientation="Horizontal" HorizontalAlignment="Center"/>
                 <!-- 空状态 -->
                 <Border x:Name="EmptyState" Visibility="Collapsed" Margin="0,40,0,0" HorizontalAlignment="Center">
                     <StackPanel HorizontalAlignment="Center">

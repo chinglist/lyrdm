@@ -2,43 +2,38 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using Newtonsoft.Json;
 
 namespace LyRDM.Wpf
 {
     public static class ConfigManager
     {
-        private static ConfigModel configModel = null;
+        private static string ConfigPath =>
+            Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "config.json");
 
         public static ConfigModel LoadConfig()
         {
-            var config = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "config.json");
-            if (!File.Exists(config))
+            if (!File.Exists(ConfigPath))
+                return new ConfigModel { items = new List<ConfigModel.Items>() };
+
+            try
             {
+                var model = JsonConvert.DeserializeObject<ConfigModel>(File.ReadAllText(ConfigPath));
+                if (model?.items == null)
+                    model.items = new List<ConfigModel.Items>();
+                return model;
+            }
+            catch
+            {
+                // 配置文件损坏时退回空列表，避免整个程序崩溃
                 return new ConfigModel { items = new List<ConfigModel.Items>() };
             }
-            if (configModel == null)
-            {
-                var config_json = File.ReadAllText(config);
-                configModel = NewtonsoftJsonExtension.DeserializeObjectFromJson_NJ<ConfigModel>(config_json)
-                              ?? new ConfigModel { items = new List<ConfigModel.Items>() };
-            }
-            if (configModel.items == null)
-            {
-                configModel.items = new List<ConfigModel.Items>();
-            }
-            return configModel;
         }
 
         public static void SaveConfig(ConfigModel model)
         {
-            configModel = null;
-            var json = NewtonsoftJsonExtension.SerializeObjectToJson_NJ<ConfigModel>(model);
-            var config = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "config.json");
-            using (var swt = new StreamWriter(config, false, Encoding.UTF8))
-            {
-                swt.WriteLine(json);
-            }
-            LoadConfig();
+            var json = JsonConvert.SerializeObject(model, Formatting.Indented);
+            File.WriteAllText(ConfigPath, json, Encoding.UTF8);
         }
     }
 }

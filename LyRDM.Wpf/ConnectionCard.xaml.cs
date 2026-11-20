@@ -20,14 +20,14 @@ namespace LyRDM.Wpf
             Item = item;
             NameText.Text = item.name;
             AddrText.Text = item.address;
-            UserText.Text = string.IsNullOrWhiteSpace(item.un) ? "（未设置用户名）" : item.un;
+            UserText.Text = string.IsNullOrWhiteSpace(item.username) ? "（未设置用户名）" : item.username;
             RemarkText.Text = string.IsNullOrWhiteSpace(item.remark) ? "（无备注）" : item.remark;
 
-            Root.MouseEnter += (s, e) => Animate(0, -6, true);
-            Root.MouseLeave += (s, e) => Animate(0, 0, false);
+            Root.MouseEnter += (s, e) => Animate(-6, true);
+            Root.MouseLeave += (s, e) => Animate(0, false);
         }
 
-        private void Animate(double fromY, double toY, bool hover)
+        private void Animate(double toY, bool hover)
         {
             var anim = new DoubleAnimation
             {

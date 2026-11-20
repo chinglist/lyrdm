@@ -1,15 +1,14 @@
 <Window x:Class="LyRDM.Wpf.RdpWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:wf="clr-namespace:System.Windows.Forms.Integration;assembly=WindowsFormsIntegration"
         Title="远程桌面"
         Height="800" Width="1280"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
-        WindowState="Maximized"
+        WindowState="Normal"
         ResizeMode="NoResize"
         Background="{StaticResource BgBrush}">
-    <Grid>
+    <Grid MouseLeave="Grid_MouseLeave">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -30,19 +29,46 @@
                     <TextBlock Text="远程桌面会话" FontSize="16" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Grid.Column="2" VerticalAlignment="Center">
-                    <Button x:Name="RestoreBtn" Content="退出全屏" Click="RestoreBtn_Click"
-                            Background="Transparent" BorderBrush="#FFFFFF" BorderThickness="1"
-                            Foreground="White" FontSize="13" Padding="12,5" Margin="0,0,10,0" Cursor="Hand"/>
-                    <Button x:Name="CloseBtn" Content="✕ 关闭" Click="CloseBtn_Click"
-                            Background="#DC2626" BorderThickness="0"
-                            Foreground="White" FontSize="13" Padding="12,5" Cursor="Hand"/>
+                    <!-- 全屏 / 退出全屏（图标） -->
+                    <Button x:Name="RestoreBtn" Click="RestoreBtn_Click" Width="34" Height="30"
+                            Background="Transparent" BorderThickness="0" Cursor="Hand" Margin="0,0,4,0"
+                            ToolTip="全屏 / 退出全屏">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#33FFFFFF"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <Path Data="M3 5h18v14H3zM5 7v10h14V7z" Fill="White" Stretch="Uniform" Width="16" Height="16"/>
+                    </Button>
+                    <!-- 关闭（图标） -->
+                    <Button x:Name="CloseBtn" Click="CloseBtn_Click" Width="34" Height="30"
+                            Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="关闭">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#33EF4444"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <Path Data="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"
+                              Fill="White" Stretch="Uniform" Width="16" Height="16"/>
+                    </Button>
                 </StackPanel>
             </Grid>
         </Border>
 
         <!-- 会话标签页 -->
         <TabControl x:Name="SessionTabs" Grid.Row="1" Margin="6" Background="White"
-                    BorderBrush="{StaticResource CardBorderBrush}">
+                    BorderBrush="{StaticResource CardBorderBrush}"
+                    MouseMove="SessionTabs_MouseMove">
             <TabControl.Resources>
                 <Style TargetType="TabItem">
                     <Setter Property="Template">
@@ -67,5 +93,20 @@
                 </Style>
             </TabControl.Resources>
         </TabControl>
+
+        <!-- 顶部悬浮半透明菜单：鼠标移到会话顶端显示，移开隐藏 -->
+        <Border x:Name="SessionMenu" Grid.Row="1" Panel.ZIndex="10"
+                VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,8,0,0"
+                Background="#D91F2937" CornerRadius="10" Padding="6"
+                BorderBrush="#33FFFFFF" BorderThickness="1"
+                Visibility="Collapsed" Opacity="0"
+                MouseEnter="SessionMenu_MouseEnter" MouseLeave="SessionMenu_MouseLeave"
+                Effect="{StaticResource SoftShadow}">
+            <StackPanel Orientation="Horizontal">
+                <Button Content="独立窗口" Style="{StaticResource MenuBtn}" Click="Menu_IndependentWindow"/>
+                <Button Content="全屏" Style="{StaticResource MenuBtn}" Click="Menu_FullScreen"/>
+                <Button Content="返回标签页" Style="{StaticResource MenuBtn}" Click="Menu_ReturnToTab"/>
+            </StackPanel>
+        </Border>
     </Grid>
 </Window>

@@ -37,7 +37,7 @@ namespace LyRDM.Wpf
                 (it.name ?? "").ToLower().Contains(kw) ||
                 (it.address ?? "").ToLower().Contains(kw) ||
                 (it.remark ?? "").ToLower().Contains(kw) ||
-                (it.un ?? "").ToLower().Contains(kw)
+                (it.username ?? "").ToLower().Contains(kw)
             ).ToList();
 
             CountText.Text = $"共 {_allItems.Count} 个连接" + (list.Count != _allItems.Count ? $"，匹配 {list.Count} 个" : "");
@@ -69,7 +69,7 @@ namespace LyRDM.Wpf
 
         private void Card_ConnectRequested(object sender, ConfigModel.Items item)
         {
-            if (item.conectCheck)
+            if (item.confirmConnect)
             {
                 var result = MessageBox.Show($"您确认要连接 [{item.name}] 吗？", "连接确认",
                     MessageBoxButton.OKCancel, MessageBoxImage.Warning);
