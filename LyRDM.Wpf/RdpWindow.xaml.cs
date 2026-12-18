@@ -249,6 +249,12 @@ namespace LyRDM.Wpf
             rdp.DesktopWidth = screen.Bounds.Width;
             rdp.DesktopHeight = screen.Bounds.Height;
 
+            // 让 Windows 键组合（Win、Alt+Tab 等）在会话有焦点时转发到远程，而不是被本地系统截获
+            // 0=仅本地；1=会话有焦点即转发到远程；2=仅全屏时转发（默认值，正是窗口模式下 Win 键失效的原因）
+            // 注意：KeyboardHookMode 在 SecuredSettings2 上，老的 SecuredSettings 接口没有该属性
+            try { rdp.SecuredSettings2.KeyboardHookMode = 1; }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"设置 KeyboardHookMode 失败: {ex.Message}"); }
+
             rdp.ConnectingText = $"正在连接[{item.name}]，请稍等...";
             rdp.DisconnectedText = $"[{item.name}]，已断开连接";
             rdp.Connect();
