@@ -4,7 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              mc:Ignorable="d"
-             d:DesignHeight="292" d:DesignWidth="320" Margin="0,0,16,16">
+             d:DesignHeight="300" d:DesignWidth="320" Margin="0,0,16,16">
     <Grid Width="320" RenderTransformOrigin="0.5,0.5">
         <Grid.RenderTransform>
             <TranslateTransform x:Name="CardTransform" Y="0"/>
@@ -13,7 +13,7 @@
         <Border x:Name="ShadowBorder" Width="320" CornerRadius="10"
                 Background="{StaticResource PanelBrush}" Effect="{StaticResource SoftShadow}"/>
 
-        <Border x:Name="Root" Style="{StaticResource CardStyle}" Width="320" Padding="16">
+        <Border x:Name="Root" Style="{StaticResource CardStyle}" Width="320" Padding="14">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -23,7 +23,7 @@
                 </Grid.RowDefinitions>
 
                 <!-- 桌面缩略图/占位 -->
-                <Border x:Name="PreviewBorder" Grid.Row="0" Height="150" CornerRadius="8"
+                <Border x:Name="PreviewBorder" Grid.Row="0" Height="120" CornerRadius="8"
                         Background="{StaticResource InputBackgroundBrush}"
                         BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
                         ClipToBounds="True">
@@ -31,9 +31,11 @@
                         <Image x:Name="PreviewImage" Stretch="UniformToFill" Visibility="Collapsed"
                                RenderOptions.BitmapScalingMode="HighQuality"/>
                         <StackPanel x:Name="PreviewPlaceholder" HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <Path Data="M21 3H3c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h7v2H8v2h8v-2h-2v-2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 13H3V5h18v11z"
-                                  Fill="{StaticResource MutedIconBrush}" Stretch="Uniform"
-                                  Width="34" Height="34" HorizontalAlignment="Center"/>
+                            <Border Width="44" Height="44" CornerRadius="12" Background="{StaticResource IconBrush}">
+                                <Path Data="M21 3H3c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h7v2H8v2h8v-2h-2v-2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 13H3V5h18v11z"
+                                      Fill="White" Stretch="Uniform" Width="24" Height="24"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
                             <TextBlock Text="暂无预览" FontSize="13" FontWeight="SemiBold"
                                        Foreground="{StaticResource SubTextBrush}"
                                        HorizontalAlignment="Center" Margin="0,10,0,0"/>
@@ -45,27 +47,27 @@
                 </Border>
 
                 <!-- 名称 + 地址 -->
-                <Grid Grid.Row="1" Margin="0,14,0,0">
+                <Grid Grid.Row="1" Margin="0,12,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                        <TextBlock x:Name="NameText" Text="连接名称" FontSize="16" FontWeight="Bold"
+                        <TextBlock x:Name="NameText" Text="连接名称" FontSize="15" FontWeight="Bold"
                                    Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis"/>
                         <TextBlock x:Name="AddrText" Text="192.168.1.1:3389" FontSize="12"
                                    Foreground="{StaticResource SubTextBrush}" Margin="0,3,0,0"
                                    TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
                     <Border Grid.Column="1" VerticalAlignment="Top" CornerRadius="4"
-                            Background="{StaticResource HoverTintBrush}" Padding="6,2" Margin="8,0,0,0">
+                            Background="#EFF6FF" Padding="6,2" Margin="8,0,0,0">
                         <TextBlock Text="RDP" FontSize="10" FontWeight="SemiBold"
                                    Foreground="{StaticResource PrimaryBrush}"/>
                     </Border>
                 </Grid>
 
                 <!-- 用户名 + 备注 -->
-                <StackPanel Grid.Row="2" Margin="0,12,0,0">
+                <StackPanel Grid.Row="2" Margin="0,10,0,0">
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                         <Path Data="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4-4 1.79 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
                               Fill="{StaticResource MutedIconBrush}" Stretch="Uniform"
@@ -80,23 +82,23 @@
                               Width="14" Height="14" VerticalAlignment="Top" Margin="2,2,8,0"/>
                         <TextBlock x:Name="RemarkText" Text="备注信息" FontSize="13"
                                    Foreground="{StaticResource SubTextBrush}"
-                                   TextWrapping="Wrap" MaxWidth="270"/>
+                                   TextWrapping="Wrap" MaxWidth="260"/>
                     </StackPanel>
                 </StackPanel>
 
-                <!-- 按钮 -->
-                <Grid Grid.Row="3" Margin="0,14,0,0">
+                <!-- 按钮：不覆盖 Padding，使用样式中修正后的 12,4 / 14,4 -->
+                <Grid Grid.Row="3" Margin="0,12,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <Button Grid.Column="0" Content="连接" Style="{StaticResource PrimaryButton}"
-                            Height="34" Click="Connect_Click"/>
+                            Height="36" Margin="0,0,8,0" Click="Connect_Click"/>
                     <Button Grid.Column="1" Content="编辑" Style="{StaticResource GhostButton}"
-                            Height="34" Margin="8,0,0,0" Padding="14,9" Click="Edit_Click"/>
+                            Height="36" Margin="0,0,8,0" Click="Edit_Click"/>
                     <Button Grid.Column="2" Content="删除" Style="{StaticResource DangerButton}"
-                            Height="34" Margin="8,0,0,0" Padding="14,9" Click="Delete_Click"/>
+                            Height="36" Click="Delete_Click"/>
                 </Grid>
             </Grid>
         </Border>
