@@ -31,4 +31,14 @@
     <Reference Include="Microsoft.CSharp" />
   </ItemGroup>
 
+  <!-- 编译后自动用本机证书签名，避免 exe 每次重新编译后又变成“未知发布者” -->
+  <Target Name="SignLyRdmExe" AfterTargets="Build">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\..\sign-lyrdm.ps1&quot; &quot;$(TargetPath)&quot;" />
+  </Target>
+
+  <!-- 发布(Publish)会重新生成 exe，同样需要签一次 -->
+  <Target Name="SignLyRdmExePublish" AfterTargets="Publish">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\..\sign-lyrdm.ps1&quot; &quot;$(PublishDir)LyRDM.Wpf.exe&quot;" />
+  </Target>
+
 </Project>
