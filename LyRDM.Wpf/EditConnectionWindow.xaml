@@ -6,7 +6,7 @@
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
         Background="{StaticResource BgBrush}"
-        WindowStyle="SingleBorderWindow">
+        WindowStyle="None">
     <Border Background="{StaticResource PanelBrush}" Margin="0">
         <Grid>
             <Grid.RowDefinitions>
@@ -16,12 +16,24 @@
             </Grid.RowDefinitions>
 
             <!-- 标题栏 -->
-            <Border Grid.Row="0" Background="{StaticResource HeaderBrush}" Padding="22,16">
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Path Data="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zm-7-9h2v2h-2V9zm0 4h2v2h-2v-2z"
-                          Fill="White" Stretch="Uniform" Width="22" Height="22" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                    <TextBlock x:Name="TitleText" Text="新建远程桌面连接" FontSize="17" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
-                </StackPanel>
+            <Border Grid.Row="0" Background="{StaticResource HeaderBrush}" BorderBrush="{StaticResource HeaderBorderBrush}"
+                    BorderThickness="0,0,0,1" Padding="22,16"
+                    MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Path Data="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zm-7-9h2v2h-2V9zm0 4h2v2h-2v-2z"
+                              Fill="{StaticResource HeaderIconBrush}" Stretch="Uniform" Width="22" Height="22" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        <TextBlock x:Name="TitleText" Text="新建远程桌面连接" FontSize="17" FontWeight="Bold" Foreground="{StaticResource TextBrush}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="✕" Style="{StaticResource TitleBarCloseButton}" ToolTip="关闭"
+                                Click="TitleBar_Close_Click"/>
+                    </StackPanel>
+                </Grid>
             </Border>
 
             <!-- 表单 -->
@@ -61,7 +73,7 @@
             </ScrollViewer>
 
             <!-- 底部按钮 -->
-            <Border Grid.Row="2" Background="#F8FAFC" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,1,0,0" Padding="24,14">
+            <Border Grid.Row="2" Background="{StaticResource BgBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,1,0,0" Padding="24,14">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button Content="取消" Style="{StaticResource GhostButton}" Width="100" Click="Cancel_Click"/>
                     <Button Content="保存" Style="{StaticResource PrimaryButton}" Width="100" Margin="12,0,0,0" Click="Save_Click"/>

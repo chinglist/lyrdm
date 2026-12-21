@@ -5,7 +5,7 @@
         Height="800" Width="1280"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
-        WindowState="Normal"
+        WindowState="Maximized"
         ResizeMode="NoResize"
         Background="{StaticResource BgBrush}">
     <Grid MouseLeave="Grid_MouseLeave">
@@ -15,7 +15,8 @@
         </Grid.RowDefinitions>
 
         <!-- 头部：可拖拽，含全屏/关闭按钮 -->
-        <Border Grid.Row="0" Background="{StaticResource HeaderBrush}" Padding="22,12"
+        <Border Grid.Row="0" Background="{StaticResource HeaderBrush}" BorderBrush="{StaticResource HeaderBorderBrush}"
+                BorderThickness="0,0,0,1" Padding="22,12"
                 MouseLeftButtonDown="Header_MouseLeftButtonDown" Cursor="Hand">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -25,25 +26,25 @@
                 </Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Grid.Column="0">
                     <Path Data="M21 3H3c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h7v2H8v2h8v-2h-2v-2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 13H3V5h18v11z"
-                          Fill="White" Stretch="Uniform" Width="20" Height="20" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                    <TextBlock Text="远程桌面会话" FontSize="16" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+                          Fill="{StaticResource HeaderIconBrush}" Stretch="Uniform" Width="20" Height="20" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    <TextBlock Text="远程桌面会话" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextBrush}" VerticalAlignment="Center"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Grid.Column="2" VerticalAlignment="Center">
-                    <!-- 全屏 / 退出全屏（图标） -->
+                    <!-- 最大化 / 还原（图标） -->
                     <Button x:Name="RestoreBtn" Click="RestoreBtn_Click" Width="34" Height="30"
                             Background="Transparent" BorderThickness="0" Cursor="Hand" Margin="0,0,4,0"
-                            ToolTip="全屏 / 退出全屏">
+                            ToolTip="最大化 / 还原">
                         <Button.Style>
                             <Style TargetType="Button">
                                 <Setter Property="Background" Value="Transparent"/>
                                 <Style.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter Property="Background" Value="#33FFFFFF"/>
+                                        <Setter Property="Background" Value="{StaticResource HoverTintBrush}"/>
                                     </Trigger>
                                 </Style.Triggers>
                             </Style>
                         </Button.Style>
-                        <Path Data="M3 5h18v14H3zM5 7v10h14V7z" Fill="White" Stretch="Uniform" Width="16" Height="16"/>
+                        <Path Data="M3 5h18v14H3zM5 7v10h14V7z" Fill="{StaticResource HeaderButtonBrush}" Stretch="Uniform" Width="16" Height="16"/>
                     </Button>
                     <!-- 关闭（图标） -->
                     <Button x:Name="CloseBtn" Click="CloseBtn_Click" Width="34" Height="30"
@@ -53,20 +54,20 @@
                                 <Setter Property="Background" Value="Transparent"/>
                                 <Style.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter Property="Background" Value="#33EF4444"/>
+                                        <Setter Property="Background" Value="{StaticResource DangerHoverBrush}"/>
                                     </Trigger>
                                 </Style.Triggers>
                             </Style>
                         </Button.Style>
                         <Path Data="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"
-                              Fill="White" Stretch="Uniform" Width="16" Height="16"/>
+                              Fill="{StaticResource DangerBrush}" Stretch="Uniform" Width="16" Height="16"/>
                     </Button>
                 </StackPanel>
             </Grid>
         </Border>
 
         <!-- 会话标签页 -->
-        <TabControl x:Name="SessionTabs" Grid.Row="1" Margin="6" Background="White"
+        <TabControl x:Name="SessionTabs" Grid.Row="1" Margin="6" Background="{StaticResource PanelBrush}"
                     BorderBrush="{StaticResource CardBorderBrush}"
                     MouseMove="SessionTabs_MouseMove">
             <TabControl.Resources>
@@ -80,11 +81,11 @@
                                 </Border>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsSelected" Value="True">
-                                        <Setter TargetName="Bd" Property="BorderBrush" Value="White"/>
-                                        <Setter TargetName="Bd" Property="Background" Value="#FFFFFF"/>
+                                        <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
+                                        <Setter TargetName="Bd" Property="Background" Value="{StaticResource PanelBrush}"/>
                                     </Trigger>
                                     <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="Bd" Property="Background" Value="#EDEFFB"/>
+                                        <Setter TargetName="Bd" Property="Background" Value="{StaticResource HoverTintBrush}"/>
                                     </Trigger>
                                 </ControlTemplate.Triggers>
                             </ControlTemplate>
@@ -97,14 +98,14 @@
         <!-- 顶部悬浮半透明菜单：鼠标移到会话顶端显示，移开隐藏 -->
         <Border x:Name="SessionMenu" Grid.Row="1" Panel.ZIndex="10"
                 VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,8,0,0"
-                Background="#D91F2937" CornerRadius="10" Padding="6"
-                BorderBrush="#33FFFFFF" BorderThickness="1"
+                Background="{StaticResource PanelBrush}" CornerRadius="10" Padding="6"
+                BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
                 Visibility="Collapsed" Opacity="0"
                 MouseEnter="SessionMenu_MouseEnter" MouseLeave="SessionMenu_MouseLeave"
                 Effect="{StaticResource SoftShadow}">
             <StackPanel Orientation="Horizontal">
                 <Button Content="独立窗口" Style="{StaticResource MenuBtn}" Click="Menu_IndependentWindow"/>
-                <Button Content="全屏" Style="{StaticResource MenuBtn}" Click="Menu_FullScreen"/>
+                <Button Content="远程全屏" Style="{StaticResource MenuBtn}" Click="Menu_FullScreen"/>
                 <Button Content="返回标签页" Style="{StaticResource MenuBtn}" Click="Menu_ReturnToTab"/>
             </StackPanel>
         </Border>

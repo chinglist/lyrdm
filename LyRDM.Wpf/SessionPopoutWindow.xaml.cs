@@ -17,6 +17,7 @@ namespace LyRDM.Wpf
         private readonly Guid _id;
         private readonly AxMsRdpClient8NotSafeForScripting _rdp;
         private readonly WindowsFormsHost _host;
+        private bool _resolutionUpdated;
 
         public SessionPopoutWindow(RdpWindow owner, Guid id, WindowsFormsHost host,
                                    AxMsRdpClient8NotSafeForScripting rdp, ConfigModel.Items item)
@@ -29,6 +30,15 @@ namespace LyRDM.Wpf
             TitleTb.Text = item?.name ?? "远程桌面会话";
             HostGrid.Children.Add(host);
             _owner.MakeControlDpiAware(_rdp);
+            LayoutUpdated += SessionPopoutWindow_LayoutUpdated;
+        }
+
+        private void SessionPopoutWindow_LayoutUpdated(object sender, EventArgs e)
+        {
+            if (_resolutionUpdated || HostGrid.ActualWidth <= 0 || HostGrid.ActualHeight <= 0) return;
+            _resolutionUpdated = true;
+            LayoutUpdated -= SessionPopoutWindow_LayoutUpdated;
+            _owner.UpdateSessionResolution(_id, force: true);
         }
 
         /// <summary>把会话交还给主窗口的标签页（由“返回标签页”按钮调用）。</summary>
@@ -40,15 +50,7 @@ namespace LyRDM.Wpf
         }
 
         private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-        {
-            var src = e.OriginalSource as DependencyObject;
-            while (src != null && !(src is Button))
-                src = VisualTreeHelper.GetParent(src);
-            if (src is Button) return;
-            if (WindowState == WindowState.Maximized)
-                WindowState = WindowState.Normal;
-            this.DragMove();
-        }
+            => WindowDragBehavior.OnHeaderMouseDown(this, e);
 
         private void FullBtn_Click(object sender, RoutedEventArgs e) => ToggleFullScreen();
 
@@ -63,7 +65,7 @@ namespace LyRDM.Wpf
         private void ToggleFullScreen()
         {
             try { ((dynamic)_rdp).FullScreen = !((dynamic)_rdp).FullScreen; }
-            catch { WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized; }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine("[Popout] 切换远程全屏失败: " + ex); }
         }
     }
 }

@@ -24,6 +24,9 @@ namespace LyRDM.Wpf
 
             public string remark { get; set; }
 
+            // 连接项桌面缩略图路径（相对路径相对程序目录）
+            public string thumbnail { get; set; }
+
             [JsonProperty("conectCheck")]
             public bool confirmConnect { get; set; }
         }

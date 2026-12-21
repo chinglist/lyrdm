@@ -1,5 +1,7 @@
 using System;
 using System.Windows;
+using System.Windows.Input;
+using System.Windows.Media;
 
 namespace LyRDM.Wpf
 {
@@ -59,40 +61,49 @@ namespace LyRDM.Wpf
                 port = "3389";
             }
 
-            var cfg = ConfigManager.LoadConfig();
-            cfg.items = cfg.items ?? new System.Collections.Generic.List<ConfigModel.Items>();
+            ConfigManager.UpdateConfig(cfg =>
+            {
+                cfg.items = cfg.items ?? new System.Collections.Generic.List<ConfigModel.Items>();
 
-            if (_existing == null)
-            {
-                cfg.items.Add(new ConfigModel.Items
+                if (_existing == null)
                 {
-                    id = Guid.NewGuid(),
-                    name = name,
-                    address = $"{host}:{port}",
-                    username = user,
-                    password = pwd,
-                    remark = remark,
-                    confirmConnect = ConfirmBox.IsChecked == true
-                });
-            }
-            else
-            {
-                var target = cfg.items.Find(a => a.id == _existing.id);
-                if (target == null)
-                {
-                    target = _existing;
-                    cfg.items.Add(target);
+                    cfg.items.Add(new ConfigModel.Items
+                    {
+                        id = Guid.NewGuid(),
+                        name = name,
+                        address = $"{host}:{port}",
+                        username = user,
+                        password = pwd,
+                        remark = remark,
+                        confirmConnect = ConfirmBox.IsChecked == true
+                    });
                 }
-                target.name = name;
-                target.address = $"{host}:{port}";
-                target.username = user;
-                target.password = pwd;
-                target.remark = remark;
-                target.confirmConnect = ConfirmBox.IsChecked == true;
-            }
-
-            ConfigManager.SaveConfig(cfg);
+                else
+                {
+                    var target = cfg.items.Find(a => a.id == _existing.id);
+                    if (target == null)
+                    {
+                        target = _existing;
+                        cfg.items.Add(target);
+                    }
+                    target.name = name;
+                    target.address = $"{host}:{port}";
+                    target.username = user;
+                    target.password = pwd;
+                    target.remark = remark;
+                    target.confirmConnect = ConfirmBox.IsChecked == true;
+                }
+            });
             DialogResult = true;
+            Close();
+        }
+
+        private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+            => WindowDragBehavior.OnHeaderMouseDown(this, e, allowDoubleClickMaximize: false);
+
+        private void TitleBar_Close_Click(object sender, RoutedEventArgs e)
+        {
+            DialogResult = false;
             Close();
         }
     }

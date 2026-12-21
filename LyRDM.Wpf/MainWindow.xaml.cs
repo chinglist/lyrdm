@@ -1,7 +1,10 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
 
 namespace LyRDM.Wpf
 {
@@ -26,6 +29,21 @@ namespace LyRDM.Wpf
             var cfg = ConfigManager.LoadConfig();
             _allItems = cfg?.items ?? new List<ConfigModel.Items>();
             ApplyFilter(SearchBox.Text);
+        }
+
+        private void UpdateCardThumbnail(Guid id, string path)
+        {
+            var card = CardsPanel.Children.OfType<ConnectionCard>()
+                .FirstOrDefault(c => c.Item?.id == id);
+            if (card == null)
+            {
+                RefreshCards();
+                return;
+            }
+
+            if (card.Item != null)
+                card.Item.thumbnail = path;
+            card.RefreshThumbnail();
         }
 
         private void ApplyFilter(string keyword)
@@ -79,6 +97,7 @@ namespace LyRDM.Wpf
             if (_rdpWindow == null || !_rdpWindow.IsLoaded)
             {
                 _rdpWindow = new RdpWindow();
+                _rdpWindow.ThumbnailCaptured += (id, path) => UpdateCardThumbnail(id, path);
                 _rdpWindow.Closed += (s, ev) => { _rdpWindow = null; };
                 _rdpWindow.Show();
             }
@@ -101,10 +120,22 @@ namespace LyRDM.Wpf
                 MessageBoxButton.OKCancel, MessageBoxImage.Question);
             if (result != MessageBoxResult.OK) return;
 
-            var cfg = ConfigManager.LoadConfig();
-            cfg.items.RemoveAll(a => a.id == item.id);
-            ConfigManager.SaveConfig(cfg);
+            ConfigManager.UpdateConfig(cfg => cfg.items.RemoveAll(a => a.id == item.id));
             RefreshCards();
+        }
+
+        private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+            => WindowDragBehavior.OnHeaderMouseDown(this, e);
+
+        private void TitleBar_Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+
+        private void TitleBar_Maximize_Click(object sender, RoutedEventArgs e) => ToggleMaximize();
+
+        private void TitleBar_Close_Click(object sender, RoutedEventArgs e) => Close();
+
+        private void ToggleMaximize()
+        {
+            WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
         }
     }
 }
