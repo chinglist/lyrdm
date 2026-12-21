@@ -13,6 +13,7 @@ namespace LyRDM.Wpf
         {
             InitializeComponent();
             _existing = existing;
+            Loaded += EditConnectionWindow_Loaded;
 
             if (existing != null)
             {
@@ -26,6 +27,23 @@ namespace LyRDM.Wpf
                 PwdBox.Password = existing.password;
                 RemarkBox.Text = existing.remark;
                 ConfirmBox.IsChecked = existing.confirmConnect;
+            }
+        }
+
+        private void EditConnectionWindow_Loaded(object sender, RoutedEventArgs e)
+        {
+            // 无边框窗口（WindowStyle=None）下 CenterOwner 不生效，手动居中到父窗口
+            if (Owner != null && Owner.IsLoaded)
+            {
+                var ownerPoint = Owner.PointToScreen(new Point(0, 0));
+                Left = ownerPoint.X + (Owner.ActualWidth - ActualWidth) / 2;
+                Top = ownerPoint.Y + (Owner.ActualHeight - ActualHeight) / 2;
+            }
+            else
+            {
+                var area = SystemParameters.WorkArea;
+                Left = area.Left + (area.Width - ActualWidth) / 2;
+                Top = area.Top + (area.Height - ActualHeight) / 2;
             }
         }
 
