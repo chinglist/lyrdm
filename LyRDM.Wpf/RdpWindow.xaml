@@ -30,6 +30,22 @@
                     <TextBlock Text="远程桌面会话" FontSize="16" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Grid.Column="2" VerticalAlignment="Center">
+                    <!-- 最小化（图标） -->
+                    <Button x:Name="MinimizeBtn" Click="MinimizeBtn_Click" Width="34" Height="30"
+                            Background="Transparent" BorderThickness="0" Cursor="Hand" Margin="0,0,4,0"
+                            ToolTip="最小化">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="{StaticResource HoverTintBrush}"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <Path Data="M19 13H5v-2h14v2z" Fill="White" Stretch="Uniform" Width="16" Height="16"/>
+                    </Button>
                     <!-- 最大化 / 还原（图标） -->
                     <Button x:Name="RestoreBtn" Click="RestoreBtn_Click" Width="34" Height="30"
                             Background="Transparent" BorderThickness="0" Cursor="Hand" Margin="0,0,4,0"

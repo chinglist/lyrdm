@@ -555,6 +555,11 @@ namespace LyRDM.Wpf
             _popouts.Clear();
         }
 
+        private void MinimizeBtn_Click(object sender, RoutedEventArgs e)
+        {
+            WindowState = WindowState.Minimized;
+        }
+
         private void RestoreBtn_Click(object sender, RoutedEventArgs e)
         {
             WindowState = (WindowState == WindowState.Maximized)
