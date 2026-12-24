@@ -94,6 +94,12 @@ namespace LyRDM.Wpf
                 if (result != MessageBoxResult.OK) return;
             }
 
+            if (string.Equals(item.protocol, "ssh", StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show("SSH 连接功能尚未实现。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
             if (_rdpWindow == null || !_rdpWindow.IsLoaded)
             {
                 _rdpWindow = new RdpWindow();

@@ -102,7 +102,7 @@
                     <StackPanel HorizontalAlignment="Center">
                         <Path Data="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zm-7-9h2v2h-2V9zm0 4h2v2h-2v-2z"
                               Fill="{StaticResource MutedIconBrush}" Stretch="Uniform" Width="64" Height="64" HorizontalAlignment="Center"/>
-                        <TextBlock Text="还没有任何远程桌面连接" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource SubTextBrush}"
+                        <TextBlock Text="还没有任何远程连接" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource SubTextBrush}"
                                    HorizontalAlignment="Center" Margin="0,14,0,6"/>
                         <TextBlock Text="点击右上角「新建连接」开始添加" FontSize="13" Foreground="{StaticResource MutedIconBrush}" HorizontalAlignment="Center"/>
                         <Button Content="＋ 立即新建" Style="{StaticResource PrimaryButton}" Margin="0,18,0,0"

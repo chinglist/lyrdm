@@ -59,9 +59,9 @@
                                    Foreground="{StaticResource SubTextBrush}" Margin="0,3,0,0"
                                    TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
-                    <Border Grid.Column="1" VerticalAlignment="Top" CornerRadius="4"
+                    <Border x:Name="ProtocolBadge" Grid.Column="1" VerticalAlignment="Top" CornerRadius="4"
                             Background="#EFF6FF" Padding="6,2" Margin="8,0,0,0">
-                        <TextBlock Text="RDP" FontSize="10" FontWeight="SemiBold"
+                        <TextBlock x:Name="ProtocolBadgeText" Text="RDP" FontSize="10" FontWeight="SemiBold"
                                    Foreground="{StaticResource PrimaryBrush}"/>
                     </Border>
                 </Grid>
