@@ -38,7 +38,6 @@ LyRDM.sln
 │   ├── Styles.xaml                  # 主题资源
 │   ├── libs/                        # RDP ActiveX 依赖 DLL
 │   └── config.json                  # 连接配置
-└── generated-images/   # 界面风格预览图
 ```
 
 ## 编译与运行
@@ -150,7 +149,6 @@ LyRDM.sln
 │   ├── Styles.xaml                  # Theme resources
 │   ├── libs/                        # RDP ActiveX dependency DLLs
 │   └── config.json                  # Connection configuration
-└── generated-images/   # UI style preview images
 ```
 
 ## Build & Run
