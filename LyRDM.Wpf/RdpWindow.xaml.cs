@@ -133,7 +133,7 @@ namespace LyRDM.Wpf
             {
                 Text = item.name,
                 FontSize = 13,
-                Foreground = new SolidColorBrush(Color.FromRgb(0xE5, 0xE7, 0xEB)),
+                Foreground = new SolidColorBrush(Color.FromRgb(0x1F, 0x29, 0x37)),
                 VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(0, 0, 10, 0),
                 TextTrimming = TextTrimming.CharacterEllipsis,
