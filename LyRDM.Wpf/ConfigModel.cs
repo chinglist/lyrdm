@@ -6,6 +6,9 @@ namespace LyRDM.Wpf
 {
     public class ConfigModel
     {
+        // 界面语言：空/缺失 = 跟随系统，否则如 zh-CN、en-US
+        public string language { get; set; }
+
         public List<Items> items { get; set; }
 
         public class Items

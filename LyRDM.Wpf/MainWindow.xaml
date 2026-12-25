@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:LyRDM.Wpf"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
-        Title="LyRDM 远程桌面管理器"
+        Title="{x:Static local:Strings.AppTitle}"
         Height="760" Width="1120"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
@@ -36,15 +36,17 @@
                     <Path Data="M21 3H3c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h7v2H8v2h8v-2h-2v-2h7c0-1.1-.9-2-2-2V5c0-1.1-.9-2-2-2zm0 13H3V5h18v11z"
                           Fill="{StaticResource PrimaryBrush}" Stretch="Uniform" Width="14" Height="14"
                           VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <TextBlock Text="LyRDM 远程桌面管理器" FontSize="12" Foreground="{StaticResource TextBrush}"
+                    <TextBlock Text="{x:Static local:Strings.AppTitle}" FontSize="12" Foreground="{StaticResource TextBrush}"
                                VerticalAlignment="Center"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,6,0">
-                    <Button Content="─" Style="{StaticResource TitleBarButton}" ToolTip="最小化"
+                    <Button Content="⚙" Style="{StaticResource TitleBarButton}" ToolTip="{x:Static local:Strings.Settings}"
+                            Click="SettingsBtn_Click" Margin="0,0,4,0"/>
+                    <Button Content="─" Style="{StaticResource TitleBarButton}" ToolTip="{x:Static local:Strings.Minimize}"
                             Click="TitleBar_Minimize_Click"/>
-                    <Button Content="□" Style="{StaticResource TitleBarButton}" ToolTip="最大化 / 还原"
+                    <Button Content="□" Style="{StaticResource TitleBarButton}" ToolTip="{x:Static local:Strings.Maximize}"
                             Click="TitleBar_Maximize_Click"/>
-                    <Button Content="✕" Style="{StaticResource TitleBarCloseButton}" ToolTip="关闭"
+                    <Button Content="✕" Style="{StaticResource TitleBarCloseButton}" ToolTip="{x:Static local:Strings.Close}"
                             Click="TitleBar_Close_Click"/>
                 </StackPanel>
             </Grid>
@@ -68,7 +70,7 @@
                     </Border>
                     <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
                         <TextBlock Text="LyRDM" FontSize="22" FontWeight="Bold" Foreground="White"/>
-                        <TextBlock Text="远程桌面管理器" FontSize="12" Foreground="#DBEAFE" Margin="0,2,0,0"/>
+                        <TextBlock Text="{x:Static local:Strings.AppSubtitle}" FontSize="12" Foreground="#DBEAFE" Margin="0,2,0,0"/>
                     </StackPanel>
                 </StackPanel>
 
@@ -82,10 +84,10 @@
                             <TextBox x:Name="SearchBox" Background="Transparent" BorderThickness="0" Width="190"
                                      Foreground="{StaticResource TextBrush}" CaretBrush="{StaticResource TextBrush}"
                                      FontSize="13" VerticalAlignment="Center" TextChanged="SearchBox_TextChanged"
-                                     ToolTip="按名称、地址、备注搜索"/>
+                                     ToolTip="{x:Static local:Strings.SearchTip}"/>
                         </StackPanel>
                     </Border>
-                    <Button x:Name="NewBtn" Content="＋ 新建连接" Style="{StaticResource PrimaryButton}"
+                    <Button x:Name="NewBtn" Content="{x:Static local:Strings.NewConnection}" Style="{StaticResource PrimaryButton}"
                             Margin="14,0,0,0" Height="38" Click="NewBtn_Click"/>
                 </StackPanel>
             </Grid>
@@ -102,10 +104,10 @@
                     <StackPanel HorizontalAlignment="Center">
                         <Path Data="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zm-7-9h2v2h-2V9zm0 4h2v2h-2v-2z"
                               Fill="{StaticResource MutedIconBrush}" Stretch="Uniform" Width="64" Height="64" HorizontalAlignment="Center"/>
-                        <TextBlock Text="还没有任何远程连接" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource SubTextBrush}"
+                        <TextBlock Text="{x:Static local:Strings.EmptyTitle}" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource SubTextBrush}"
                                    HorizontalAlignment="Center" Margin="0,14,0,6"/>
-                        <TextBlock Text="点击右上角「新建连接」开始添加" FontSize="13" Foreground="{StaticResource MutedIconBrush}" HorizontalAlignment="Center"/>
-                        <Button Content="＋ 立即新建" Style="{StaticResource PrimaryButton}" Margin="0,18,0,0"
+                        <TextBlock Text="{x:Static local:Strings.EmptyHint}" FontSize="13" Foreground="{StaticResource MutedIconBrush}" HorizontalAlignment="Center"/>
+                        <Button Content="{x:Static local:Strings.QuickNew}" Style="{StaticResource PrimaryButton}" Margin="0,18,0,0"
                                 HorizontalAlignment="Center" Click="NewBtn_Click"/>
                     </StackPanel>
                 </Border>

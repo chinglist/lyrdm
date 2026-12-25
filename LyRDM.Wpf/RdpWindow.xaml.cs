@@ -111,7 +111,7 @@ namespace LyRDM.Wpf
                 catch (Exception ex)
                 {
                     CloseSession(item.id);   // 失败时移除残留的空标签页
-                    MessageBox.Show($"初始化远程桌面失败：{ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show(string.Format(Strings.InitRdpFailedFormat, ex.Message), Strings.Error, MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             };
             host.LayoutUpdated += layoutHandler;
@@ -482,8 +482,8 @@ namespace LyRDM.Wpf
             try { rdp.SecuredSettings2.KeyboardHookMode = 1; }
             catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"设置 KeyboardHookMode 失败: {ex.Message}"); }
 
-            rdp.ConnectingText = $"正在连接[{item.name}]，请稍等...";
-            rdp.DisconnectedText = $"[{item.name}]，已断开连接";
+            rdp.ConnectingText = string.Format(Strings.ConnectingFormat, item.name);
+            rdp.DisconnectedText = string.Format(Strings.DisconnectedFormat, item.name);
             rdp.Connect();
         }
 

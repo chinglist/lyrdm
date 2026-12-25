@@ -17,8 +17,8 @@ namespace LyRDM.Wpf
 
             if (existing != null)
             {
-                TitleText.Text = "编辑远程连接";
-                Title = "编辑连接";
+                TitleText.Text = Strings.EditConnectionHeader;
+                Title = Strings.EditConnectionTitle;
                 var isSsh = string.Equals(existing.protocol, "ssh", StringComparison.OrdinalIgnoreCase);
                 RdpRadio.IsChecked = !isSsh;
                 SshRadio.IsChecked = isSsh;
@@ -82,13 +82,13 @@ namespace LyRDM.Wpf
 
             if (string.IsNullOrWhiteSpace(name))
             {
-                MessageBox.Show("请填写连接名称。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(Strings.NameRequired, Strings.Tip, MessageBoxButton.OK, MessageBoxImage.Information);
                 NameBox.Focus();
                 return;
             }
             if (string.IsNullOrWhiteSpace(host))
             {
-                MessageBox.Show("请填写主机地址。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(Strings.HostRequired, Strings.Tip, MessageBoxButton.OK, MessageBoxImage.Information);
                 HostBox.Focus();
                 return;
             }
