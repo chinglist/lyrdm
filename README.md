@@ -2,6 +2,11 @@
 
 **简体中文** | [English](#english)
 
+> **下载即用**：[最新版本 Releases](https://github.com/chinglist/lyrdm/releases/latest) ·
+> 免安装，解压后运行 `LyRDM.Wpf.exe` 即可（需 .NET Framework 4.7.2）
+>
+> Gitee 镜像：[gitee.com/super-pea-shooter/lyrdm](https://gitee.com/super-pea-shooter/lyrdm)
+
 一款 Windows 平台上的远程桌面连接管理器，基于 **C# / WPF / .NET Framework 4.7.2**。它不只是一个"连接远程桌面的工具"，核心解决的是**连接多了以后杂乱难管**的问题：把所有远程桌面收进一个窗口，卡片式总览、多标签会话、一键独立窗口，点鼠标就够了。
 
 ## 为什么不用 Windows 自带的 mstsc
@@ -112,6 +117,9 @@ HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\Cre
 # English
 
 # LyRDM · Remote Desktop Manager
+
+> **Download & run**: [Latest release](https://github.com/chinglist/lyrdm/releases/latest) —
+> no installation required, just extract and run `LyRDM.Wpf.exe` (requires .NET Framework 4.7.2)
 
 A remote desktop connection manager for Windows, built with **C# / WPF / .NET Framework 4.7.2**. It is more than a "tool to open an RDP connection" — its core purpose is to solve the clutter that comes with **managing too many connections**: put every remote desktop into one window with a card-based overview, multi-tab sessions, and one-click pop-out windows. A few mouse clicks are all it takes.
 

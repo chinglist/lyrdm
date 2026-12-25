@@ -82,4 +82,5 @@
   <data name="CredSspDesc" xml:space="preserve"><value>When enabled, sets AllowEncryptionOracle to 2 to connect to legacy hosts without the CredSSP security update. This lowers system security and requires administrator privileges.</value></data>
   <data name="RestartRequired" xml:space="preserve"><value>Settings saved. Restart the application to apply.</value></data>
   <data name="CredSspApplyFailed" xml:space="preserve"><value>Failed to apply CredSSP setting or administrator privileges were not granted. Please edit the registry manually.</value></data>
+  <data name="VersionFormat" xml:space="preserve"><value>Version {0}</value></data>
 </root>

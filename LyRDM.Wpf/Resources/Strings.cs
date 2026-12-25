@@ -90,5 +90,6 @@ namespace LyRDM.Wpf
         public static string CredSspDesc => Get(nameof(CredSspDesc));
         public static string RestartRequired => Get(nameof(RestartRequired));
         public static string CredSspApplyFailed => Get(nameof(CredSspApplyFailed));
+        public static string VersionFormat => Get(nameof(VersionFormat));
     }
 }

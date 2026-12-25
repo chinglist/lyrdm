@@ -82,4 +82,5 @@
   <data name="CredSspDesc" xml:space="preserve"><value>开启后可将 AllowEncryptionOracle 设为 2，用于连接未安装 CredSSP 安全更新的旧远程主机；此设置会降低系统安全性，需要管理员权限。</value></data>
   <data name="RestartRequired" xml:space="preserve"><value>设置已保存，重启程序后生效。</value></data>
   <data name="CredSspApplyFailed" xml:space="preserve"><value>CredSSP 设置失败或未获得管理员权限，请手动修改注册表。</value></data>
+  <data name="VersionFormat" xml:space="preserve"><value>版本 {0}</value></data>
 </root>

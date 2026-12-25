@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -18,6 +19,12 @@ namespace LyRDM.Wpf
                 .FirstOrDefault(i => string.Equals(i.Tag as string, lang ?? "", StringComparison.OrdinalIgnoreCase));
             LanguageCombo.SelectedItem = item ?? LanguageCombo.Items[0];
             CredSspSwitch.IsChecked = CredSspHelper.IsCompatEnabled();
+
+            var asm = Assembly.GetExecutingAssembly();
+            var version = asm.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+                ?? asm.GetName().Version?.ToString(3)
+                ?? "1.0.0";
+            VersionText.Text = string.Format(Strings.VersionFormat, version);
         }
 
         private void SettingsWindow_Loaded(object sender, RoutedEventArgs e)
