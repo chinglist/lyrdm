@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>xterm</title>
+    <link rel="stylesheet" href="xterm/xterm.css" />
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: #1e1e1e;
+            overflow: hidden;
+        }
+        #terminal {
+            width: 100%;
+            height: 100%;
+            box-sizing: border-box;
+            padding: 8px 10px;
+        }
+        .xterm {
+            height: 100%;
+        }
+        .xterm .xterm-viewport {
+            scrollbar-width: thin;
+            scrollbar-color: #4b5563 #1e1e1e;
+        }
+        .xterm .xterm-viewport::-webkit-scrollbar {
+            width: 8px;
+        }
+        .xterm .xterm-viewport::-webkit-scrollbar-thumb {
+            background-color: #4b5563;
+            border-radius: 4px;
+        }
+        .xterm .xterm-viewport::-webkit-scrollbar-track {
+            background-color: #1e1e1e;
+        }
+    </style>
+</head>
+<body>
+    <div id="terminal"></div>
+    <script src="xterm/xterm.js"></script>
+    <script src="xterm/addon-fit.js"></script>
+    <script>
+        (function () {
+            const term = new Terminal({
+                fontFamily: '"Cascadia Mono", Consolas, "Courier New", monospace',
+                fontSize: 13,
+                lineHeight: 1.2,
+                cursorBlink: true,
+                cursorStyle: 'block',
+                scrollback: 10000,
+                convertEol: false,
+                theme: {
+                    background: '#1e1e1e',
+                    foreground: '#e5e7eb',
+                    cursor: '#e5e7eb',
+                    selectionBackground: '#3b4252'
+                }
+            });
+
+            const fitAddon = new FitAddon.FitAddon();
+            term.loadAddon(fitAddon);
+            term.open(document.getElementById('terminal'));
+            fitAddon.fit();
+            term.focus();
+
+            function post(msg) {
+                window.chrome.webview.postMessage(JSON.stringify(msg));
+            }
+
+            // 字符串按 UTF-8 编码成字节，再转 Base64，避免特殊字符破坏 JSON
+            function strToBase64(str) {
+                const bytes = new TextEncoder().encode(str);
+                let bin = '';
+                for (let i = 0; i < bytes.length; i++) {
+                    bin += String.fromCharCode(bytes[i]);
+                }
+                return btoa(bin);
+            }
+
+            function base64ToBytes(b64) {
+                const bin = atob(b64);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) {
+                    bytes[i] = bin.charCodeAt(i);
+                }
+                return bytes;
+            }
+
+            // 拦截刷新页面等浏览器快捷键，避免把终端界面刷没了
+            term.attachCustomKeyEventHandler(function (e) {
+                if (e.type !== 'keydown') return true;
+                if (e.key === 'F5') return false;
+                if (e.ctrlKey && (e.key === 'r' || e.key === 'R')) return false;
+
+                // Ctrl+Shift+C 复制，Ctrl+Shift+V 粘贴（交给 WPF 剪贴板处理）
+                if (e.ctrlKey && e.shiftKey && (e.key === 'C' || e.key === 'c')) {
+                    post({ type: 'copy', text: term.getSelection() || '' });
+                    return false;
+                }
+                if (e.ctrlKey && e.shiftKey && (e.key === 'V' || e.key === 'v')) {
+                    post({ type: 'paste' });
+                    return false;
+                }
+                return true;
+            });
+
+            term.onData(function (data) {
+                post({ type: 'data', data: strToBase64(data) });
+            });
+
+            // 右键直接粘贴（类 MobaXterm 习惯）
+            document.getElementById('terminal').addEventListener('contextmenu', function (e) {
+                e.preventDefault();
+                post({ type: 'paste' });
+            });
+
+            term.onResize(function (size) {
+                post({ type: 'resize', cols: size.cols, rows: size.rows });
+            });
+
+            let resizeTimer = null;
+            const observer = new ResizeObserver(function () {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(function () {
+                    try { fitAddon.fit(); } catch (_) {}
+                }, 100);
+            });
+            observer.observe(document.getElementById('terminal'));
+
+            // 接收 C# 推送的消息
+            window.chrome.webview.addEventListener('message', function (e) {
+                const msg = (typeof e.data === 'string') ? JSON.parse(e.data) : e.data;
+                if (!msg || !msg.type) return;
+
+                switch (msg.type) {
+                    case 'output':
+                        term.write(base64ToBytes(msg.data));
+                        break;
+                    case 'clear':
+                        term.clear();
+                        break;
+                    case 'focus':
+                        term.focus();
+                        break;
+                }
+            });
+
+            post({ type: 'ready', cols: term.cols, rows: term.rows });
+        })();
+    </script>
+</body>
+</html>

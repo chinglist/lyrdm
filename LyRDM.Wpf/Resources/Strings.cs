@@ -63,6 +63,12 @@ namespace LyRDM.Wpf
         public static string Port => Get(nameof(Port));
         public static string Username => Get(nameof(Username));
         public static string Password => Get(nameof(Password));
+        public static string SshAuthType => Get(nameof(SshAuthType));
+        public static string SshAuthPassword => Get(nameof(SshAuthPassword));
+        public static string SshAuthKey => Get(nameof(SshAuthKey));
+        public static string PrivateKeyFile => Get(nameof(PrivateKeyFile));
+        public static string Browse => Get(nameof(Browse));
+        public static string KeyPathRequired => Get(nameof(KeyPathRequired));
         public static string Remark => Get(nameof(Remark));
         public static string ConfirmBeforeConnect => Get(nameof(ConfirmBeforeConnect));
         public static string NameRequired => Get(nameof(NameRequired));
@@ -91,5 +97,7 @@ namespace LyRDM.Wpf
         public static string RestartRequired => Get(nameof(RestartRequired));
         public static string CredSspApplyFailed => Get(nameof(CredSspApplyFailed));
         public static string VersionFormat => Get(nameof(VersionFormat));
+        public static string SshWindowTitle => Get(nameof(SshWindowTitle));
+        public static string SshReconnect => Get(nameof(SshReconnect));
     }
 }

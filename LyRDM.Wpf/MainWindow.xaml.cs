@@ -12,6 +12,7 @@ namespace LyRDM.Wpf
     {
         private List<ConfigModel.Items> _allItems = new List<ConfigModel.Items>();
         private RdpWindow _rdpWindow;
+        private SshWindow _sshWindow;
 
         public MainWindow()
         {
@@ -97,7 +98,18 @@ namespace LyRDM.Wpf
 
             if (string.Equals(item.protocol, "ssh", StringComparison.OrdinalIgnoreCase))
             {
-                MessageBox.Show(Strings.SshNotImplemented, Strings.Tip, MessageBoxButton.OK, MessageBoxImage.Information);
+                if (_sshWindow == null || !_sshWindow.IsLoaded)
+                {
+                    _sshWindow = new SshWindow();
+                    _sshWindow.Closed += (s, ev) => { _sshWindow = null; };
+                    _sshWindow.Show();
+                }
+                else if (_sshWindow.WindowState == WindowState.Minimized)
+                {
+                    _sshWindow.WindowState = WindowState.Maximized;
+                }
+                _sshWindow.Activate();
+                _sshWindow.Connect(item);
                 return;
             }
 

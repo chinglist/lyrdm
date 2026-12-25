@@ -55,6 +55,12 @@
   <data name="Port" xml:space="preserve"><value>端口</value></data>
   <data name="Username" xml:space="preserve"><value>用户名</value></data>
   <data name="Password" xml:space="preserve"><value>密码</value></data>
+  <data name="SshAuthType" xml:space="preserve"><value>认证方式</value></data>
+  <data name="SshAuthPassword" xml:space="preserve"><value>用户名密码</value></data>
+  <data name="SshAuthKey" xml:space="preserve"><value>私钥登录</value></data>
+  <data name="PrivateKeyFile" xml:space="preserve"><value>私钥文件</value></data>
+  <data name="Browse" xml:space="preserve"><value>浏览...</value></data>
+  <data name="KeyPathRequired" xml:space="preserve"><value>请选择有效的私钥文件（文件需存在）。</value></data>
   <data name="Remark" xml:space="preserve"><value>备注</value></data>
   <data name="ConfirmBeforeConnect" xml:space="preserve"><value>连接前需要确认</value></data>
   <data name="NameRequired" xml:space="preserve"><value>请填写连接名称。</value></data>
@@ -83,4 +89,6 @@
   <data name="RestartRequired" xml:space="preserve"><value>设置已保存，重启程序后生效。</value></data>
   <data name="CredSspApplyFailed" xml:space="preserve"><value>CredSSP 设置失败或未获得管理员权限，请手动修改注册表。</value></data>
   <data name="VersionFormat" xml:space="preserve"><value>版本 {0}</value></data>
+  <data name="SshWindowTitle" xml:space="preserve"><value>SSH 会话</value></data>
+  <data name="SshReconnect" xml:space="preserve"><value>重新连接</value></data>
 </root>

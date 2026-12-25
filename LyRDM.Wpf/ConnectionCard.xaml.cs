@@ -31,16 +31,55 @@ namespace LyRDM.Wpf
             }
             UserText.Text = string.IsNullOrWhiteSpace(item.username) ? Strings.NoUsername : item.username;
             RemarkText.Text = string.IsNullOrWhiteSpace(item.remark) ? Strings.NoRemark : item.remark;
-            LoadThumbnail();
+
+            if (isSsh) ShowSshPlaceholder();
+            else LoadThumbnail();
 
             Root.MouseEnter += (s, e) => Animate(-6, true);
             Root.MouseLeave += (s, e) => Animate(0, false);
         }
 
-        public void RefreshThumbnail() => LoadThumbnail();
+        public void RefreshThumbnail()
+        {
+            if (IsSshItem) ShowSshPlaceholder();
+            else LoadThumbnail();
+        }
+
+        private bool IsSshItem =>
+            Item != null && string.Equals(Item.protocol, "ssh", StringComparison.OrdinalIgnoreCase);
+
+        private void ShowSshPlaceholder()
+        {
+            PreviewImage.Source = null;
+            PreviewImage.Visibility = Visibility.Collapsed;
+            PreviewPlaceholder.Visibility = Visibility.Collapsed;
+            SshPreview.Visibility = Visibility.Visible;
+
+            // 深色终端底，区分于 RDP 的桌面缩略图
+            PreviewBorder.Background = new SolidColorBrush(Color.FromRgb(0x0F, 0x17, 0x2A));
+            PreviewBorder.BorderBrush = new SolidColorBrush(Color.FromRgb(0x1E, 0x29, 0x3B));
+
+            var addr = Item.address ?? "";
+            var parts = addr.Split(':');
+            var host = parts.Length > 0 && !string.IsNullOrWhiteSpace(parts[0]) ? parts[0] : addr;
+            var port = parts.Length > 1 ? parts[1] : "22";
+            var userPart = string.IsNullOrWhiteSpace(Item.username) ? "" : Item.username + "@";
+            var portPart = port != "22" ? $" -p {port}" : "";
+            SshCommandRun.Text = $"ssh {userPart}{host}{portPart}";
+
+            var useKey = string.Equals(Item.sshAuthType, "key", StringComparison.OrdinalIgnoreCase);
+            SshAuthBadgeText.Text = useKey ? "KEY" : "PWD";
+            SshSubTextRun.Text = useKey ? Strings.SshAuthKey : Strings.SshAuthPassword;
+        }
 
         private void LoadThumbnail()
         {
+            if (IsSshItem)
+            {
+                ShowSshPlaceholder();
+                return;
+            }
+
             PreviewImage.Source = null;
             var path = Item?.thumbnail;
             if (string.IsNullOrWhiteSpace(path))

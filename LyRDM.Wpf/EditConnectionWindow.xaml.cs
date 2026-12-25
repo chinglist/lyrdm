@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -30,9 +31,15 @@ namespace LyRDM.Wpf
                     : DefaultPort(isSsh);
                 UserBox.Text = existing.username;
                 PwdBox.Password = existing.password;
+                KeyPathBox.Text = existing.sshKeyPath;
+                var isKeyAuth = isSsh && string.Equals(existing.sshAuthType, "key", StringComparison.OrdinalIgnoreCase);
+                SshKeyRadio.IsChecked = isKeyAuth;
+                SshPwdRadio.IsChecked = !isKeyAuth;
                 RemarkBox.Text = existing.remark;
                 ConfirmBox.IsChecked = existing.confirmConnect;
             }
+
+            RefreshVisibility();
         }
 
         private static string DefaultPort(bool isSsh) => isSsh ? "22" : "3389";
@@ -46,6 +53,42 @@ namespace LyRDM.Wpf
             var otherDefault = DefaultPort(!isSsh);
             if (string.IsNullOrWhiteSpace(current) || current == otherDefault)
                 PortBox.Text = DefaultPort(isSsh);
+
+            RefreshVisibility();
+        }
+
+        private void SshAuth_Checked(object sender, RoutedEventArgs e)
+        {
+            RefreshVisibility();
+        }
+
+        private void RefreshVisibility()
+        {
+            // InitializeComponent 期间面板尚未创建，忽略早期触发
+            if (SshAuthPanel == null || PasswordPanel == null || KeyPathPanel == null || SshRadio == null)
+                return;
+
+            bool isSsh = SshRadio.IsChecked == true;
+            bool isKey = isSsh && SshKeyRadio.IsChecked == true;
+
+            SshAuthPanel.Visibility = isSsh ? Visibility.Visible : Visibility.Collapsed;
+            PasswordPanel.Visibility = isKey ? Visibility.Collapsed : Visibility.Visible;
+            KeyPathPanel.Visibility = isKey ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void BrowseKeyBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var dlg = new Microsoft.Win32.OpenFileDialog
+            {
+                Title = Strings.PrivateKeyFile,
+                Filter = "SSH Private Key (*.pem;*.key;id_rsa;id_ed25519)|*.pem;*.key;id_rsa;id_ed25519|All files (*.*)|*.*",
+                CheckFileExists = true
+            };
+            if (!string.IsNullOrWhiteSpace(KeyPathBox.Text) && File.Exists(KeyPathBox.Text))
+                dlg.InitialDirectory = Path.GetDirectoryName(KeyPathBox.Text);
+
+            if (dlg.ShowDialog(this) == true)
+                KeyPathBox.Text = dlg.FileName;
         }
 
         private void EditConnectionWindow_Loaded(object sender, RoutedEventArgs e)
@@ -93,10 +136,25 @@ namespace LyRDM.Wpf
                 return;
             }
             var protocol = RdpRadio.IsChecked == true ? "rdp" : "ssh";
+            var useKey = protocol == "ssh" && SshKeyRadio.IsChecked == true;
+            var keyPath = KeyPathBox.Text.Trim();
+            if (useKey)
+            {
+                if (string.IsNullOrWhiteSpace(keyPath) || !File.Exists(keyPath))
+                {
+                    MessageBox.Show(Strings.KeyPathRequired, Strings.Tip, MessageBoxButton.OK, MessageBoxImage.Information);
+                    KeyPathBox.Focus();
+                    return;
+                }
+            }
+            if (useKey) pwd = "";
+
             if (string.IsNullOrWhiteSpace(port) || !int.TryParse(port, out _))
             {
                 port = DefaultPort(protocol == "ssh");
             }
+
+            var sshAuthType = useKey ? "key" : "password";
 
             ConfigManager.UpdateConfig(cfg =>
             {
@@ -112,6 +170,8 @@ namespace LyRDM.Wpf
                         protocol = protocol,
                         username = user,
                         password = pwd,
+                        sshAuthType = sshAuthType,
+                        sshKeyPath = keyPath,
                         remark = remark,
                         confirmConnect = ConfirmBox.IsChecked == true
                     });
@@ -129,6 +189,8 @@ namespace LyRDM.Wpf
                     target.protocol = protocol;
                     target.username = user;
                     target.password = pwd;
+                    target.sshAuthType = sshAuthType;
+                    target.sshKeyPath = keyPath;
                     target.remark = remark;
                     target.confirmConnect = ConfirmBox.IsChecked == true;
                 }

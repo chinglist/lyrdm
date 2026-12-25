@@ -44,6 +44,29 @@
                                        Foreground="{StaticResource MutedIconBrush}"
                                        HorizontalAlignment="Center" Margin="0,4,0,0"/>
                         </StackPanel>
+
+                        <!-- SSH 专属占位：仿终端窗口面板（不使用缩略图，保持卡片等高） -->
+                        <Grid x:Name="SshPreview" Visibility="Collapsed">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12,10,0,0">
+                                <Ellipse Width="6" Height="6" Fill="#F87171" Margin="0,0,5,0"/>
+                                <Ellipse Width="6" Height="6" Fill="#FBBF24" Margin="0,0,5,0"/>
+                                <Ellipse Width="6" Height="6" Fill="#34D399"/>
+                            </StackPanel>
+                            <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,7,10,0"
+                                    Background="#1E293B" CornerRadius="4" Padding="6,2">
+                                <TextBlock x:Name="SshAuthBadgeText" Text="KEY" FontSize="10" FontWeight="SemiBold" Foreground="#5EEAD4"/>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center" Margin="14,10,14,0" HorizontalAlignment="Left">
+                                <TextBlock FontFamily="Consolas, monospace" FontSize="13" TextTrimming="CharacterEllipsis">
+                                    <Run Text="$ " Foreground="#34D399"/>
+                                    <Run x:Name="SshCommandRun" Text="ssh user@host" Foreground="#E2E8F0"/>
+                                </TextBlock>
+                                <TextBlock FontFamily="Consolas, monospace" FontSize="11" Margin="0,7,0,0" TextTrimming="CharacterEllipsis">
+                                    <Run Text="&gt; " Foreground="#475569"/>
+                                    <Run x:Name="SshSubTextRun" Text="SSH Terminal" Foreground="#64748B"/>
+                                </TextBlock>
+                            </StackPanel>
+                        </Grid>
                     </Grid>
                 </Border>
 

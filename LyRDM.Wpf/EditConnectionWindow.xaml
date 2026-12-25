@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:LyRDM.Wpf"
         Title="{x:Static local:Strings.NewConnectionTitle}"
-        Height="540" Width="430"
+        Height="708" Width="430"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
         Background="{StaticResource BgBrush}"
@@ -112,8 +112,46 @@
                     <TextBlock Text="{x:Static local:Strings.Username}" Style="{StaticResource FieldLabel}"/>
                     <TextBox x:Name="UserBox" Style="{StaticResource FieldBox}" Margin="0,0,0,14"/>
 
-                    <TextBlock Text="{x:Static local:Strings.Password}" Style="{StaticResource FieldLabel}"/>
-                    <PasswordBox x:Name="PwdBox" Style="{StaticResource FieldPassword}" Margin="0,0,0,14"/>
+                    <!-- SSH 专属：认证方式切换 -->
+                    <StackPanel x:Name="SshAuthPanel" Visibility="Collapsed">
+                        <TextBlock Text="{x:Static local:Strings.SshAuthType}" Style="{StaticResource FieldLabel}"/>
+                        <Border Background="{StaticResource InputBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}"
+                                BorderThickness="1" CornerRadius="6" ClipToBounds="True" Margin="0,0,0,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <RadioButton x:Name="SshPwdRadio" Grid.Column="0" Content="{x:Static local:Strings.SshAuthPassword}"
+                                             GroupName="SshAuth" IsChecked="True" Style="{StaticResource ProtocolToggleButton}"
+                                             Checked="SshAuth_Checked"/>
+                                <RadioButton x:Name="SshKeyRadio" Grid.Column="1" Content="{x:Static local:Strings.SshAuthKey}"
+                                             GroupName="SshAuth" Style="{StaticResource ProtocolToggleButton}"
+                                             Checked="SshAuth_Checked"/>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- 密码区：RDP 始终显示；SSH 选择密码认证时显示 -->
+                    <StackPanel x:Name="PasswordPanel">
+                        <TextBlock Text="{x:Static local:Strings.Password}" Style="{StaticResource FieldLabel}"/>
+                        <PasswordBox x:Name="PwdBox" Style="{StaticResource FieldPassword}" Margin="0,0,0,14"/>
+                    </StackPanel>
+
+                    <!-- 私钥区：SSH 选择私钥登录时替换密码区 -->
+                    <StackPanel x:Name="KeyPathPanel" Visibility="Collapsed">
+                        <TextBlock Text="{x:Static local:Strings.PrivateKeyFile}" Style="{StaticResource FieldLabel}"/>
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="KeyPathBox" Grid.Column="0" Style="{StaticResource FieldBox}"/>
+                            <Button x:Name="BrowseKeyBtn" Grid.Column="1" Content="{x:Static local:Strings.Browse}"
+                                    Style="{StaticResource GhostButton}" Margin="8,0,0,0" Padding="14,0"
+                                    Click="BrowseKeyBtn_Click"/>
+                        </Grid>
+                    </StackPanel>
 
                     <TextBlock Text="{x:Static local:Strings.Remark}" Style="{StaticResource FieldLabel}"/>
                     <TextBox x:Name="RemarkBox" Style="{StaticResource FieldBox}" Height="64" TextWrapping="Wrap"

@@ -55,6 +55,12 @@
   <data name="Port" xml:space="preserve"><value>Port</value></data>
   <data name="Username" xml:space="preserve"><value>Username</value></data>
   <data name="Password" xml:space="preserve"><value>Password</value></data>
+  <data name="SshAuthType" xml:space="preserve"><value>Authentication</value></data>
+  <data name="SshAuthPassword" xml:space="preserve"><value>Password</value></data>
+  <data name="SshAuthKey" xml:space="preserve"><value>Private Key</value></data>
+  <data name="PrivateKeyFile" xml:space="preserve"><value>Private Key File</value></data>
+  <data name="Browse" xml:space="preserve"><value>Browse...</value></data>
+  <data name="KeyPathRequired" xml:space="preserve"><value>Please select a valid existing private key file.</value></data>
   <data name="Remark" xml:space="preserve"><value>Remarks</value></data>
   <data name="ConfirmBeforeConnect" xml:space="preserve"><value>Ask for confirmation before connecting</value></data>
   <data name="NameRequired" xml:space="preserve"><value>Please enter a connection name.</value></data>
@@ -83,4 +89,6 @@
   <data name="RestartRequired" xml:space="preserve"><value>Settings saved. Restart the application to apply.</value></data>
   <data name="CredSspApplyFailed" xml:space="preserve"><value>Failed to apply CredSSP setting or administrator privileges were not granted. Please edit the registry manually.</value></data>
   <data name="VersionFormat" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="SshWindowTitle" xml:space="preserve"><value>SSH Sessions</value></data>
+  <data name="SshReconnect" xml:space="preserve"><value>Reconnect</value></data>
 </root>

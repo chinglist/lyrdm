@@ -28,6 +28,12 @@ namespace LyRDM.Wpf
             [JsonProperty("pwd")]
             public string password { get; set; }
 
+            // SSH 认证方式：password（密码）或 key（私钥）；RDP 忽略此字段
+            public string sshAuthType { get; set; } = "password";
+
+            // SSH 私钥文件在本地的路径（仅 sshAuthType == key 时使用）
+            public string sshKeyPath { get; set; }
+
             public string remark { get; set; }
 
             // 连接项桌面缩略图路径（相对路径相对程序目录）
