@@ -7,6 +7,40 @@
         ResizeMode="NoResize"
         Background="{StaticResource BgBrush}"
         WindowStyle="None">
+    <Window.Resources>
+        <Style x:Key="ProtocolToggleButton" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{StaticResource SubTextBrush}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" Background="Transparent" Padding="12,8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource PrimaryBtnBrush}"/>
+                                <Setter Property="Foreground" Value="{StaticResource AccentContrastBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource HoverTintBrush}"/>
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsChecked" Value="True"/>
+                                    <Condition Property="IsMouseOver" Value="True"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource PrimaryDarkBrush}"/>
+                            </MultiTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
     <Border Background="{StaticResource PanelBrush}" Margin="0">
         <Grid>
             <Grid.RowDefinitions>
@@ -27,7 +61,7 @@
                     <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                         <Path Data="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zm-7-9h2v2h-2V9zm0 4h2v2h-2v-2z"
                               Fill="{StaticResource HeaderIconBrush}" Stretch="Uniform" Width="22" Height="22" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                        <TextBlock x:Name="TitleText" Text="新建远程桌面连接" FontSize="17" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="TitleText" Text="新建远程连接" FontSize="17" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                         <Button Content="✕" Style="{StaticResource TitleBarCloseButton}" ToolTip="关闭"
@@ -39,6 +73,23 @@
             <!-- 表单 -->
             <ScrollViewer Grid.Row="1" Padding="24,20" VerticalScrollBarVisibility="Auto">
                 <StackPanel>
+                    <TextBlock Text="连接类型" Style="{StaticResource FieldLabel}"/>
+                    <Border Background="{StaticResource InputBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}"
+                            BorderThickness="1" CornerRadius="6" ClipToBounds="True" Margin="0,0,0,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <RadioButton x:Name="RdpRadio" Grid.Column="0" Content="RDP 远程桌面" GroupName="Protocol"
+                                         IsChecked="True" Style="{StaticResource ProtocolToggleButton}"
+                                         Checked="Protocol_Checked"/>
+                            <RadioButton x:Name="SshRadio" Grid.Column="1" Content="SSH 终端" GroupName="Protocol"
+                                         Style="{StaticResource ProtocolToggleButton}"
+                                         Checked="Protocol_Checked"/>
+                        </Grid>
+                    </Border>
+
                     <TextBlock Text="名称" Style="{StaticResource FieldLabel}"/>
                     <TextBox x:Name="NameBox" Style="{StaticResource FieldBox}" Margin="0,0,0,14"/>
 

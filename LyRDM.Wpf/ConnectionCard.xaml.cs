@@ -22,6 +22,13 @@ namespace LyRDM.Wpf
             Item = item;
             NameText.Text = item.name;
             AddrText.Text = item.address;
+            var isSsh = string.Equals(item.protocol, "ssh", StringComparison.OrdinalIgnoreCase);
+            ProtocolBadgeText.Text = isSsh ? "SSH" : "RDP";
+            if (isSsh)
+            {
+                ProtocolBadge.Background = new SolidColorBrush(Color.FromRgb(0xEC, 0xFD, 0xF5));
+                ProtocolBadgeText.Foreground = new SolidColorBrush(Color.FromRgb(0x0D, 0x94, 0x88));
+            }
             UserText.Text = string.IsNullOrWhiteSpace(item.username) ? "（未设置用户名）" : item.username;
             RemarkText.Text = string.IsNullOrWhiteSpace(item.remark) ? "（无备注）" : item.remark;
             LoadThumbnail();

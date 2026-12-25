@@ -17,17 +17,35 @@ namespace LyRDM.Wpf
 
             if (existing != null)
             {
-                TitleText.Text = "编辑远程桌面连接";
+                TitleText.Text = "编辑远程连接";
                 Title = "编辑连接";
+                var isSsh = string.Equals(existing.protocol, "ssh", StringComparison.OrdinalIgnoreCase);
+                RdpRadio.IsChecked = !isSsh;
+                SshRadio.IsChecked = isSsh;
                 var parts = (existing.address ?? ":").Split(':');
                 NameBox.Text = existing.name;
                 HostBox.Text = parts.Length > 0 ? parts[0] : "";
-                PortBox.Text = parts.Length > 1 && !string.IsNullOrWhiteSpace(parts[1]) ? parts[1] : "3389";
+                PortBox.Text = parts.Length > 1 && !string.IsNullOrWhiteSpace(parts[1])
+                    ? parts[1]
+                    : DefaultPort(isSsh);
                 UserBox.Text = existing.username;
                 PwdBox.Password = existing.password;
                 RemarkBox.Text = existing.remark;
                 ConfirmBox.IsChecked = existing.confirmConnect;
             }
+        }
+
+        private static string DefaultPort(bool isSsh) => isSsh ? "22" : "3389";
+
+        private void Protocol_Checked(object sender, RoutedEventArgs e)
+        {
+            // InitializeComponent 期间其它控件可能尚未创建
+            if (PortBox == null || SshRadio == null) return;
+            var isSsh = SshRadio.IsChecked == true;
+            var current = PortBox.Text.Trim();
+            var otherDefault = DefaultPort(!isSsh);
+            if (string.IsNullOrWhiteSpace(current) || current == otherDefault)
+                PortBox.Text = DefaultPort(isSsh);
         }
 
         private void EditConnectionWindow_Loaded(object sender, RoutedEventArgs e)
@@ -74,9 +92,10 @@ namespace LyRDM.Wpf
                 HostBox.Focus();
                 return;
             }
+            var protocol = RdpRadio.IsChecked == true ? "rdp" : "ssh";
             if (string.IsNullOrWhiteSpace(port) || !int.TryParse(port, out _))
             {
-                port = "3389";
+                port = DefaultPort(protocol == "ssh");
             }
 
             ConfigManager.UpdateConfig(cfg =>
@@ -90,6 +109,7 @@ namespace LyRDM.Wpf
                         id = Guid.NewGuid(),
                         name = name,
                         address = $"{host}:{port}",
+                        protocol = protocol,
                         username = user,
                         password = pwd,
                         remark = remark,
@@ -106,6 +126,7 @@ namespace LyRDM.Wpf
                     }
                     target.name = name;
                     target.address = $"{host}:{port}";
+                    target.protocol = protocol;
                     target.username = user;
                     target.password = pwd;
                     target.remark = remark;

@@ -19,6 +19,9 @@ namespace LyRDM.Wpf
             public string name { get; set; }
             public string address { get; set; }
 
+            // 协议类型：rdp（默认，兼容旧配置）或 ssh
+            public string protocol { get; set; } = "rdp";
+
             [JsonProperty("pwd")]
             public string password { get; set; }
 
