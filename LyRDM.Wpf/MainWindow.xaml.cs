@@ -58,7 +58,8 @@ namespace LyRDM.Wpf
                 (it.username ?? "").ToLower().Contains(kw)
             ).ToList();
 
-            CountText.Text = $"共 {_allItems.Count} 个连接" + (list.Count != _allItems.Count ? $"，匹配 {list.Count} 个" : "");
+            CountText.Text = string.Format(Strings.CountFormat, _allItems.Count)
+                + (list.Count != _allItems.Count ? string.Format(Strings.CountMatchFormat, list.Count) : "");
             EmptyState.Visibility = _allItems.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
             foreach (var item in list)
@@ -89,14 +90,14 @@ namespace LyRDM.Wpf
         {
             if (item.confirmConnect)
             {
-                var result = MessageBox.Show($"您确认要连接 [{item.name}] 吗？", "连接确认",
+                var result = MessageBox.Show(string.Format(Strings.ConnectConfirmFormat, item.name), Strings.ConnectConfirmTitle,
                     MessageBoxButton.OKCancel, MessageBoxImage.Warning);
                 if (result != MessageBoxResult.OK) return;
             }
 
             if (string.Equals(item.protocol, "ssh", StringComparison.OrdinalIgnoreCase))
             {
-                MessageBox.Show("SSH 连接功能尚未实现。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(Strings.SshNotImplemented, Strings.Tip, MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -122,7 +123,7 @@ namespace LyRDM.Wpf
 
         private void Card_DeleteRequested(object sender, ConfigModel.Items item)
         {
-            var result = MessageBox.Show($"确定要删除连接 [{item.name}] 吗？此操作不可恢复。", "删除确认",
+            var result = MessageBox.Show(string.Format(Strings.DeleteConfirmFormat, item.name), Strings.DeleteConfirmTitle,
                 MessageBoxButton.OKCancel, MessageBoxImage.Question);
             if (result != MessageBoxResult.OK) return;
 
@@ -136,6 +137,12 @@ namespace LyRDM.Wpf
         private void TitleBar_Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
 
         private void TitleBar_Maximize_Click(object sender, RoutedEventArgs e) => ToggleMaximize();
+
+        private void SettingsBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var dlg = new SettingsWindow { Owner = this };
+            dlg.ShowDialog();
+        }
 
         private void TitleBar_Close_Click(object sender, RoutedEventArgs e) => Close();
 

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <!-- Common -->
+  <data name="AppTitle" xml:space="preserve"><value>LyRDM Remote Desktop Manager</value></data>
+  <data name="AppSubtitle" xml:space="preserve"><value>Remote Desktop Manager</value></data>
+  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Tip" xml:space="preserve"><value>Tip</value></data>
+  <data name="Error" xml:space="preserve"><value>Error</value></data>
+  <data name="Minimize" xml:space="preserve"><value>Minimize</value></data>
+  <data name="Maximize" xml:space="preserve"><value>Maximize / Restore</value></data>
+  <data name="Connect" xml:space="preserve"><value>Connect</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+
+  <!-- Main window -->
+  <data name="SearchTip" xml:space="preserve"><value>Search by name, address, or remarks</value></data>
+  <data name="NewConnection" xml:space="preserve"><value>＋ New Connection</value></data>
+  <data name="CountFormat" xml:space="preserve"><value>{0} connections</value></data>
+  <data name="CountMatchFormat" xml:space="preserve"><value>, {0} matched</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>No remote connections yet</value></data>
+  <data name="EmptyHint" xml:space="preserve"><value>Click "New Connection" at the top right to add one</value></data>
+  <data name="QuickNew" xml:space="preserve"><value>＋ Create Now</value></data>
+  <data name="ConnectConfirmTitle" xml:space="preserve"><value>Connect Confirmation</value></data>
+  <data name="ConnectConfirmFormat" xml:space="preserve"><value>Are you sure you want to connect to [{0}]?</value></data>
+  <data name="DeleteConfirmTitle" xml:space="preserve"><value>Delete Confirmation</value></data>
+  <data name="DeleteConfirmFormat" xml:space="preserve"><value>Are you sure you want to delete connection [{0}]? This cannot be undone.</value></data>
+  <data name="SshNotImplemented" xml:space="preserve"><value>SSH connections are not implemented yet.</value></data>
+
+  <!-- Connection card -->
+  <data name="NoPreview" xml:space="preserve"><value>No preview</value></data>
+  <data name="AutoGeneratePreview" xml:space="preserve"><value>Generated after connecting</value></data>
+  <data name="NamePlaceholder" xml:space="preserve"><value>Connection name</value></data>
+  <data name="RemarkPlaceholder" xml:space="preserve"><value>Remarks</value></data>
+  <data name="NoUsername" xml:space="preserve"><value>(No username set)</value></data>
+  <data name="NoRemark" xml:space="preserve"><value>(No remarks)</value></data>
+
+  <!-- New / Edit connection -->
+  <data name="NewConnectionTitle" xml:space="preserve"><value>New Connection</value></data>
+  <data name="NewConnectionHeader" xml:space="preserve"><value>New Remote Connection</value></data>
+  <data name="EditConnectionTitle" xml:space="preserve"><value>Edit Connection</value></data>
+  <data name="EditConnectionHeader" xml:space="preserve"><value>Edit Remote Connection</value></data>
+  <data name="ConnectionType" xml:space="preserve"><value>Connection Type</value></data>
+  <data name="ProtocolRdp" xml:space="preserve"><value>RDP Remote Desktop</value></data>
+  <data name="ProtocolSsh" xml:space="preserve"><value>SSH Terminal</value></data>
+  <data name="FieldName" xml:space="preserve"><value>Name</value></data>
+  <data name="HostAddress" xml:space="preserve"><value>Host Address (IP / Domain)</value></data>
+  <data name="Port" xml:space="preserve"><value>Port</value></data>
+  <data name="Username" xml:space="preserve"><value>Username</value></data>
+  <data name="Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Remark" xml:space="preserve"><value>Remarks</value></data>
+  <data name="ConfirmBeforeConnect" xml:space="preserve"><value>Ask for confirmation before connecting</value></data>
+  <data name="NameRequired" xml:space="preserve"><value>Please enter a connection name.</value></data>
+  <data name="HostRequired" xml:space="preserve"><value>Please enter a host address.</value></data>
+
+  <!-- Session window -->
+  <data name="RdpWindowTitle" xml:space="preserve"><value>Remote Desktop</value></data>
+  <data name="SessionTitle" xml:space="preserve"><value>Remote Desktop Session</value></data>
+  <data name="IndependentWindow" xml:space="preserve"><value>Detached Window</value></data>
+  <data name="RemoteFullScreen" xml:space="preserve"><value>Remote Full Screen</value></data>
+  <data name="RemoteFullScreenToggle" xml:space="preserve"><value>Remote Full Screen / Exit</value></data>
+  <data name="ReturnToTab" xml:space="preserve"><value>Return to Tab</value></data>
+  <data name="CloseSession" xml:space="preserve"><value>Close Session</value></data>
+  <data name="InitRdpFailedFormat" xml:space="preserve"><value>Failed to initialize remote desktop: {0}</value></data>
+  <data name="ConnectingFormat" xml:space="preserve"><value>Connecting to [{0}], please wait...</value></data>
+  <data name="DisconnectedFormat" xml:space="preserve"><value>[{0}], disconnected</value></data>
+
+  <!-- Settings -->
+  <data name="Language" xml:space="preserve"><value>Interface Language</value></data>
+  <data name="LanguageSystem" xml:space="preserve"><value>Follow System</value></data>
+  <data name="LanguageZhCN" xml:space="preserve"><value>简体中文</value></data>
+  <data name="LanguageEnUS" xml:space="preserve"><value>English</value></data>
+  <data name="CredSsp" xml:space="preserve"><value>CredSSP Compatibility (Encryption Oracle Remediation)</value></data>
+  <data name="CredSspSwitch" xml:space="preserve"><value>Enable CredSSP compatibility mode</value></data>
+  <data name="CredSspDesc" xml:space="preserve"><value>When enabled, sets AllowEncryptionOracle to 2 to connect to legacy hosts without the CredSSP security update. This lowers system security and requires administrator privileges.</value></data>
+  <data name="RestartRequired" xml:space="preserve"><value>Settings saved. Restart the application to apply.</value></data>
+  <data name="CredSspApplyFailed" xml:space="preserve"><value>Failed to apply CredSSP setting or administrator privileges were not granted. Please edit the registry manually.</value></data>
+</root>

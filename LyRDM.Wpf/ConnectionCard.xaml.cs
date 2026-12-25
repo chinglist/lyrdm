@@ -29,8 +29,8 @@ namespace LyRDM.Wpf
                 ProtocolBadge.Background = new SolidColorBrush(Color.FromRgb(0xEC, 0xFD, 0xF5));
                 ProtocolBadgeText.Foreground = new SolidColorBrush(Color.FromRgb(0x0D, 0x94, 0x88));
             }
-            UserText.Text = string.IsNullOrWhiteSpace(item.username) ? "（未设置用户名）" : item.username;
-            RemarkText.Text = string.IsNullOrWhiteSpace(item.remark) ? "（无备注）" : item.remark;
+            UserText.Text = string.IsNullOrWhiteSpace(item.username) ? Strings.NoUsername : item.username;
+            RemarkText.Text = string.IsNullOrWhiteSpace(item.remark) ? Strings.NoRemark : item.remark;
             LoadThumbnail();
 
             Root.MouseEnter += (s, e) => Animate(-6, true);

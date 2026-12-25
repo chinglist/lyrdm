@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <!-- 通用 -->
+  <data name="AppTitle" xml:space="preserve"><value>LyRDM 远程桌面管理器</value></data>
+  <data name="AppSubtitle" xml:space="preserve"><value>远程桌面管理器</value></data>
+  <data name="Settings" xml:space="preserve"><value>设置</value></data>
+  <data name="Save" xml:space="preserve"><value>保存</value></data>
+  <data name="Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="Close" xml:space="preserve"><value>关闭</value></data>
+  <data name="Tip" xml:space="preserve"><value>提示</value></data>
+  <data name="Error" xml:space="preserve"><value>错误</value></data>
+  <data name="Minimize" xml:space="preserve"><value>最小化</value></data>
+  <data name="Maximize" xml:space="preserve"><value>最大化 / 还原</value></data>
+  <data name="Connect" xml:space="preserve"><value>连接</value></data>
+  <data name="Edit" xml:space="preserve"><value>编辑</value></data>
+  <data name="Delete" xml:space="preserve"><value>删除</value></data>
+
+  <!-- 主窗口 -->
+  <data name="SearchTip" xml:space="preserve"><value>按名称、地址、备注搜索</value></data>
+  <data name="NewConnection" xml:space="preserve"><value>＋ 新建连接</value></data>
+  <data name="CountFormat" xml:space="preserve"><value>共 {0} 个连接</value></data>
+  <data name="CountMatchFormat" xml:space="preserve"><value>，匹配 {0} 个</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>还没有任何远程连接</value></data>
+  <data name="EmptyHint" xml:space="preserve"><value>点击右上角「新建连接」开始添加</value></data>
+  <data name="QuickNew" xml:space="preserve"><value>＋ 立即新建</value></data>
+  <data name="ConnectConfirmTitle" xml:space="preserve"><value>连接确认</value></data>
+  <data name="ConnectConfirmFormat" xml:space="preserve"><value>您确认要连接 [{0}] 吗？</value></data>
+  <data name="DeleteConfirmTitle" xml:space="preserve"><value>删除确认</value></data>
+  <data name="DeleteConfirmFormat" xml:space="preserve"><value>确定要删除连接 [{0}] 吗？此操作不可恢复。</value></data>
+  <data name="SshNotImplemented" xml:space="preserve"><value>SSH 连接功能尚未实现。</value></data>
+
+  <!-- 连接卡片 -->
+  <data name="NoPreview" xml:space="preserve"><value>暂无预览</value></data>
+  <data name="AutoGeneratePreview" xml:space="preserve"><value>连接后自动生成</value></data>
+  <data name="NamePlaceholder" xml:space="preserve"><value>连接名称</value></data>
+  <data name="RemarkPlaceholder" xml:space="preserve"><value>备注信息</value></data>
+  <data name="NoUsername" xml:space="preserve"><value>（未设置用户名）</value></data>
+  <data name="NoRemark" xml:space="preserve"><value>（无备注）</value></data>
+
+  <!-- 新建/编辑连接 -->
+  <data name="NewConnectionTitle" xml:space="preserve"><value>新建连接</value></data>
+  <data name="NewConnectionHeader" xml:space="preserve"><value>新建远程连接</value></data>
+  <data name="EditConnectionTitle" xml:space="preserve"><value>编辑连接</value></data>
+  <data name="EditConnectionHeader" xml:space="preserve"><value>编辑远程连接</value></data>
+  <data name="ConnectionType" xml:space="preserve"><value>连接类型</value></data>
+  <data name="ProtocolRdp" xml:space="preserve"><value>RDP 远程桌面</value></data>
+  <data name="ProtocolSsh" xml:space="preserve"><value>SSH 终端</value></data>
+  <data name="FieldName" xml:space="preserve"><value>名称</value></data>
+  <data name="HostAddress" xml:space="preserve"><value>主机地址 (IP / 域名)</value></data>
+  <data name="Port" xml:space="preserve"><value>端口</value></data>
+  <data name="Username" xml:space="preserve"><value>用户名</value></data>
+  <data name="Password" xml:space="preserve"><value>密码</value></data>
+  <data name="Remark" xml:space="preserve"><value>备注</value></data>
+  <data name="ConfirmBeforeConnect" xml:space="preserve"><value>连接前需要确认</value></data>
+  <data name="NameRequired" xml:space="preserve"><value>请填写连接名称。</value></data>
+  <data name="HostRequired" xml:space="preserve"><value>请填写主机地址。</value></data>
+
+  <!-- 会话窗口 -->
+  <data name="RdpWindowTitle" xml:space="preserve"><value>远程桌面</value></data>
+  <data name="SessionTitle" xml:space="preserve"><value>远程桌面会话</value></data>
+  <data name="IndependentWindow" xml:space="preserve"><value>独立窗口</value></data>
+  <data name="RemoteFullScreen" xml:space="preserve"><value>远程全屏</value></data>
+  <data name="RemoteFullScreenToggle" xml:space="preserve"><value>远程全屏 / 退出</value></data>
+  <data name="ReturnToTab" xml:space="preserve"><value>返回标签页</value></data>
+  <data name="CloseSession" xml:space="preserve"><value>关闭会话</value></data>
+  <data name="InitRdpFailedFormat" xml:space="preserve"><value>初始化远程桌面失败：{0}</value></data>
+  <data name="ConnectingFormat" xml:space="preserve"><value>正在连接[{0}]，请稍等...</value></data>
+  <data name="DisconnectedFormat" xml:space="preserve"><value>[{0}]，已断开连接</value></data>
+
+  <!-- 设置 -->
+  <data name="Language" xml:space="preserve"><value>界面语言</value></data>
+  <data name="LanguageSystem" xml:space="preserve"><value>跟随系统</value></data>
+  <data name="LanguageZhCN" xml:space="preserve"><value>简体中文</value></data>
+  <data name="LanguageEnUS" xml:space="preserve"><value>English</value></data>
+  <data name="CredSsp" xml:space="preserve"><value>CredSSP 兼容性（加密 Oracle 修正）</value></data>
+  <data name="CredSspSwitch" xml:space="preserve"><value>开启 CredSSP 兼容模式</value></data>
+  <data name="CredSspDesc" xml:space="preserve"><value>开启后可将 AllowEncryptionOracle 设为 2，用于连接未安装 CredSSP 安全更新的旧远程主机；此设置会降低系统安全性，需要管理员权限。</value></data>
+  <data name="RestartRequired" xml:space="preserve"><value>设置已保存，重启程序后生效。</value></data>
+  <data name="CredSspApplyFailed" xml:space="preserve"><value>CredSSP 设置失败或未获得管理员权限，请手动修改注册表。</value></data>
+</root>

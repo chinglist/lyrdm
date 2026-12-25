@@ -27,7 +27,7 @@ namespace LyRDM.Wpf
             _id = id;
             _rdp = rdp;
             _host = host;
-            TitleTb.Text = item?.name ?? "远程桌面会话";
+            TitleTb.Text = item?.name ?? Strings.SessionTitle;
             HostGrid.Children.Add(host);
             _owner.MakeControlDpiAware(_rdp);
             LayoutUpdated += SessionPopoutWindow_LayoutUpdated;
