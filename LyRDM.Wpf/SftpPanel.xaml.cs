@@ -79,7 +79,7 @@ namespace LyRDM.Wpf
 
     /// <summary>
     /// 右侧文件传输抽屉：远程目录浏览已接入真实 SFTP（独立 SftpClient，按标签记忆浏览目录）；
-    /// 上传/下载传输逻辑在下一阶段接入。
+    /// 上传/下载走独立 SftpClient 分块流实时传输并刷新进度。
     /// </summary>
     public partial class SftpPanel : UserControl
     {
@@ -172,7 +172,8 @@ namespace LyRDM.Wpf
         {
             if (_isClosing) return;
             _isClosing = true;
-            _loadVersion++;            foreach (var t in _transferTasks.ToList()) t.Cancel();
+            _loadVersion++;
+            foreach (var t in _transferTasks.ToList()) t.Cancel();
 
             _ = Task.Run(async () =>
             {
@@ -307,50 +308,12 @@ namespace LyRDM.Wpf
             var token = task.Token;
             bool isCanceled = false;
             string errorMsg = null;
-            const int chunkSize = 64 * 1024;
 
             try
             {
                 sftp = CreateStandaloneSftpClient(task.OwnerItem);
                 sftp.Connect();
-                byte[] buffer = new byte[chunkSize];
-
-                if (task.IsUpload)
-                {
-                    long total = new FileInfo(task.LocalPath).Length;
-                    using (var src = File.OpenRead(task.LocalPath))
-                    using (var dst = sftp.Open(task.RemotePath, FileMode.Create, FileAccess.Write))
-                    {
-                        long done = 0;
-                        var state = new TransferProgressState();
-                        int read;
-                        while ((read = src.Read(buffer, 0, chunkSize)) > 0)
-                        {
-                            token.ThrowIfCancellationRequested();
-                            dst.Write(buffer, 0, read);
-                            done += read;
-                            ReportProgress(task, state, done, total);
-                        }
-                    }
-                }
-                else
-                {
-                    long total = sftp.Get(task.RemotePath).Length;
-                    using (var src = sftp.OpenRead(task.RemotePath))
-                    using (var dst = File.Create(task.LocalPath))
-                    {
-                        long done = 0;
-                        var state = new TransferProgressState();
-                        int read;
-                        while ((read = src.Read(buffer, 0, chunkSize)) > 0)
-                        {
-                            token.ThrowIfCancellationRequested();
-                            dst.Write(buffer, 0, read);
-                            done += read;
-                            ReportProgress(task, state, done, total);
-                        }
-                    }
-                }
+                RunStreamTransfer(task, sftp, token);
             }
             catch (Exception ex)
             {
@@ -362,6 +325,47 @@ namespace LyRDM.Wpf
                 SafeCloseStandaloneClient(sftp);
             }
 
+            ApplyTransferResultOnUi(task, isCanceled, errorMsg, true);
+        }
+
+        private void RunStreamTransfer(SftpTransferTask task, SftpClient sftp, CancellationToken token)
+        {
+            if (task.IsUpload)
+            {
+                long total = new FileInfo(task.LocalPath).Length;
+                using (var src = File.OpenRead(task.LocalPath))
+                using (var dst = sftp.Open(task.RemotePath, FileMode.Create, FileAccess.Write))
+                    CopyStreamWithProgress(src, dst, total, task, token);
+            }
+            else
+            {
+                long total = sftp.Get(task.RemotePath).Length;
+                using (var src = sftp.OpenRead(task.RemotePath))
+                using (var dst = File.Create(task.LocalPath))
+                    CopyStreamWithProgress(src, dst, total, task, token);
+            }
+        }
+
+        // 上传下载共用的 64KB 分块流拷贝循环：不用 UploadFile/DownloadFile 回调抛异常，避免后台 APM 线程未处理异常
+        private void CopyStreamWithProgress(Stream src, Stream dst, long total, SftpTransferTask task, CancellationToken token)
+        {
+            const int chunkSize = 64 * 1024;
+            byte[] buffer = new byte[chunkSize];
+            long done = 0;
+            var state = new TransferProgressState();
+            int read;
+            while ((read = src.Read(buffer, 0, chunkSize)) > 0)
+            {
+                token.ThrowIfCancellationRequested();
+                dst.Write(buffer, 0, read);
+                done += read;
+                ReportProgress(task, state, done, total);
+            }
+        }
+
+        // 传输收尾与外层兜底共用的状态更新逻辑
+        private void ApplyTransferResultOnUi(SftpTransferTask task, bool isCanceled, string errorMsg, bool refreshAfterUpload)
+        {
             Dispatcher.BeginInvoke(new Action(() =>
             {
                 if (isCanceled)
@@ -383,7 +387,7 @@ namespace LyRDM.Wpf
                 task.CanCancel = false;
 
                 // 上传成功后若仍停留在原目标目录，自动刷新文件列表
-                if (!isCanceled && errorMsg == null && task.IsUpload && !_isClosing &&
+                if (refreshAfterUpload && !isCanceled && errorMsg == null && task.IsUpload && !_isClosing &&
                     _targetItem != null && _targetItem.id == task.OwnerItem.id &&
                     string.Equals(_currentPath, task.RemoteDir, StringComparison.Ordinal))
                 {
@@ -403,14 +407,8 @@ namespace LyRDM.Wpf
                 // 最外层兜底：绝不允许任何异常逃逸到 Task
                 try
                 {
-                    string msg = ex.Message;
                     bool canceled = task.Token.IsCancellationRequested;
-                    Dispatcher.BeginInvoke(new Action(() =>
-                    {
-                        task.AccentBrush = canceled ? MutedBrush : ErrorBrush;
-                        task.StatusText = canceled ? Strings.SshTransferStateCanceled : string.Format(Strings.SshTransferStateFailedFormat, msg);
-                        task.CanCancel = false;
-                    }));
+                    ApplyTransferResultOnUi(task, canceled, canceled ? null : ex.Message, false);
                 }
                 catch { }
             }
@@ -446,32 +444,9 @@ namespace LyRDM.Wpf
             return percent.ToString("F0") + "%  ·  " + speed;
         }
 
-        private static PrivateKeyFile CreatePrivateKeyFile(ConfigModel.Items item)
-        {
-            var keyPath = (item.sshKeyPath ?? "").Trim();
-            var cipher = item.sshKeyPass ?? "";
-            var keyPass = SecretProtector.Unprotect(cipher);
-            if (!string.IsNullOrEmpty(cipher) && string.IsNullOrEmpty(keyPass))
-                throw new InvalidOperationException(Strings.SshMsgKeyPassDecryptFail);
-            return string.IsNullOrEmpty(keyPass)
-                ? new PrivateKeyFile(keyPath)
-                : new PrivateKeyFile(keyPath, keyPass);
-        }
-
         private static SftpClient CreateStandaloneSftpClient(ConfigModel.Items item)
         {
-            string host; int port;
-            SshTerminalControl.ParseAddress(item.address, out host, out port);
-            string user = (item.username ?? "").Trim();
-            SftpClient client;
-            if (string.Equals(item.sshAuthType, "key", StringComparison.OrdinalIgnoreCase))
-                client = new SftpClient(host, port, user, CreatePrivateKeyFile(item));
-            else
-                client = new SftpClient(host, port, user, item.password ?? "");
-            client.HostKeyReceived += (s, ev) => 
-            HostKeyManager.Handle(host, port, ev);
-            client.KeepAliveInterval = TimeSpan.FromSeconds(30);
-            return client;
+            return SshClientFactory.CreateSftpClient(item);
         }
 
         private static void SafeCloseStandaloneClient(SftpClient client)
@@ -572,28 +547,20 @@ namespace LyRDM.Wpf
             if (_sftp != null && _sftpOwnerId == item.id && _sftp.IsConnected) return;
 
             SafeDisposeSftpCore();
-            string host; int port;
-            SshTerminalControl.ParseAddress(item.address, out host, out port);
-            string user = (item.username ?? "").Trim();
-
-            SftpClient client;
-            if (string.Equals(item.sshAuthType, "key", StringComparison.OrdinalIgnoreCase))
+            var client = CreateStandaloneSftpClient(item);
+            try
             {
-                client = new SftpClient(host, port, user, CreatePrivateKeyFile(item));
+                client.Connect();
             }
-            else
+            catch
             {
-                client = new SftpClient(host, port, user, item.password ?? "");
+                SafeCloseStandaloneClient(client);   // 连接失败释放未连上的客户端，避免底层连接泄漏
+                throw;
             }
-
-            client.HostKeyReceived += (s, ev) => HostKeyManager.Handle(host, port, ev);
-            client.KeepAliveInterval = TimeSpan.FromSeconds(30);
-            client.Connect();
             _sftp = client;
             _sftpOwnerId = item.id;
             _loginHomeDir = string.IsNullOrEmpty(client.WorkingDirectory) ? "/" : client.WorkingDirectory;
         }
-
         private static DirLoadOutcome FetchDirListCore(SftpClient sftp, string path)
         {
             sftp.ChangeDirectory(path);
@@ -613,24 +580,20 @@ namespace LyRDM.Wpf
                 });
             }
 
-            foreach (var f in raw.Where(f => f.Name != "." && f.Name != ".." && f.IsDirectory)
-                                 .OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase))
+            // 文件夹在前、文件在后，各自按名称排序（与原两段循环结果完全一致）
+            var ordered = raw
+                .Where(f => f.Name != "." && f.Name != "..")
+                .OrderByDescending(f => f.IsDirectory)
+                .ThenBy(f => f.Name, StringComparer.OrdinalIgnoreCase);
+            foreach (var f in ordered)
             {
                 list.Add(new SftpFileEntry
                 {
-                    Name = f.Name, IsDirectory = true, IsParent = false,
-                    Title = "📁  " + f.Name, SizeText = "--",
-                    ModifiedText = f.LastWriteTime.ToString("MM-dd HH:mm")
-                });
-            }
-
-            foreach (var f in raw.Where(f => f.Name != "." && f.Name != ".." && !f.IsDirectory)
-                                 .OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase))
-            {
-                list.Add(new SftpFileEntry
-                {
-                    Name = f.Name, IsDirectory = false, IsParent = false,
-                    Title = "📄  " + f.Name, SizeText = FormatSize(f.Length),
+                    Name = f.Name,
+                    IsDirectory = f.IsDirectory,
+                    IsParent = false,
+                    Title = (f.IsDirectory ? "📁  " : "📄  ") + f.Name,
+                    SizeText = f.IsDirectory ? "--" : FormatSize(f.Length),
                     ModifiedText = f.LastWriteTime.ToString("MM-dd HH:mm")
                 });
             }

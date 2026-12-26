@@ -222,9 +222,7 @@ namespace LyRDM.Wpf
                 {
                     try
                     {
-                        var probe = string.IsNullOrEmpty(keyPass)
-                            ? new PrivateKeyFile(keyPath)
-                            : new PrivateKeyFile(keyPath, keyPass);
+                        var probe = SshClientFactory.CreatePrivateKeyFileFromPlain(keyPath, keyPass);
                         GC.KeepAlive(probe);
                         return null;
                     }

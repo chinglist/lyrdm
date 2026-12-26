@@ -30,6 +30,8 @@ namespace LyRDM.Wpf
 
         // Per-Monitor DPI Aware v2 上下文句柄（让 WPF 不再位图缩放该控件）
         private static readonly IntPtr DPI_PM_V2 = new IntPtr(-4);
+        // ActiveX 已连接状态下 Connected 返回 1（未连接为 0），原先误写为 2 会跳过自适应与主动断开
+        private const int RdpConnected = 1;
 
         [DllImport("user32.dll")]
         private static extern IntPtr SetWindowDpiAwarenessContext(IntPtr hwnd, IntPtr dpiContext);
@@ -93,34 +95,38 @@ namespace LyRDM.Wpf
                 if (configured || !_clients.ContainsKey(item.id) || host.ActualWidth <= 0 || host.ActualHeight <= 0) return;
                 configured = true;
                 host.LayoutUpdated -= layoutHandler;
-
-                try
-                {
-                    rdp.CreateControl();
-                    MakeControlDpiAware(rdp);
-                    var size = GetRdpClientSize(host);
-                    _lastAppliedSizes[item.id] = size;
-                    rdp.OnConnected += (sender2, args2) =>
-                        Dispatcher.BeginInvoke(new Action(() =>
-                        {
-                            UpdateSessionResolution(item.id, force: true);
-                            _ = CaptureThumbnailAfterConnect(item.id, rdp);
-                        }), DispatcherPriority.Loaded);
-                    ConfigureAndConnect(rdp, item, (int)size.Width, (int)size.Height);
-                }
-                catch (Exception ex)
-                {
-                    CloseSession(item.id);   // 失败时移除残留的空标签页
-                    MessageBox.Show(string.Format(Strings.InitRdpFailedFormat, ex.Message), Strings.Error, MessageBoxButton.OK, MessageBoxImage.Error);
-                }
+                TryInitializeRdpConnection(item, rdp, host);
             };
             host.LayoutUpdated += layoutHandler;
             host.LayoutUpdated += (s, e) =>
             {
-                if (_clients.TryGetValue(item.id, out var current) && current.Connected == 1)
+                if (_clients.TryGetValue(item.id, out var current) && current.Connected == RdpConnected)
                     UpdateSessionResolution(item.id);
             };
             host.Dispatcher.BeginInvoke(new Action(() => layoutHandler(host, EventArgs.Empty)), DispatcherPriority.Loaded);
+        }
+
+        private void TryInitializeRdpConnection(ConfigModel.Items item, AxMsRdpClient8NotSafeForScripting rdp, WindowsFormsHost host)
+        {
+            try
+            {
+                rdp.CreateControl();
+                MakeControlDpiAware(rdp);
+                var size = GetRdpClientSize(host);
+                _lastAppliedSizes[item.id] = size;
+                rdp.OnConnected += (sender2, args2) =>
+                    Dispatcher.BeginInvoke(new Action(() =>
+                    {
+                        UpdateSessionResolution(item.id, force: true);
+                        _ = CaptureThumbnailAfterConnect(item.id, rdp);
+                    }), DispatcherPriority.Loaded);
+                ConfigureAndConnect(rdp, item, (int)size.Width, (int)size.Height);
+            }
+            catch (Exception ex)
+            {
+                CloseSession(item.id);   // 失败时移除残留的空标签页
+                MessageBox.Show(string.Format(Strings.InitRdpFailedFormat, ex.Message), Strings.Error, MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         #region 标签页 / 独立窗口管理
@@ -128,32 +134,7 @@ namespace LyRDM.Wpf
         private void AddTabFor(ConfigModel.Items item, WindowsFormsHost host)
         {
             var tab = new TabItem { Tag = item.id };
-            var header = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(2, 0, 2, 0) };
-            var nameTb = new TextBlock
-            {
-                Text = item.name,
-                FontSize = 13,
-                Foreground = new SolidColorBrush(Color.FromRgb(0x1F, 0x29, 0x37)),
-                VerticalAlignment = VerticalAlignment.Center,
-                Margin = new Thickness(0, 0, 10, 0),
-                TextTrimming = TextTrimming.CharacterEllipsis,
-                MaxWidth = 180
-            };
-            var closeBtn = new Button
-            {
-                Content = "✕",
-                Width = 20,
-                Height = 20,
-                FontSize = 11,
-                Cursor = System.Windows.Input.Cursors.Hand,
-                Background = Brushes.Transparent,
-                BorderThickness = new Thickness(0),
-                Foreground = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8))
-            };
-            closeBtn.Click += (s, e) => CloseSession(item.id);
-            header.Children.Add(nameTb);
-            header.Children.Add(closeBtn);
-            tab.Header = header;
+            tab.Header = SessionTabHeader.Create(item.name, (s, e) => CloseSession(item.id));
             tab.Content = host;
 
             SessionTabs.Items.Add(tab);
@@ -277,7 +258,7 @@ namespace LyRDM.Wpf
         {
             if (!_clients.TryGetValue(id, out var rdp)) return;
             if (!_hosts.TryGetValue(id, out var host)) return;
-            if (rdp.Connected != 1) return;
+            if (rdp.Connected != RdpConnected) return;
 
             var size = GetRdpClientSize(host);
             if (!force && _lastAppliedSizes.TryGetValue(id, out var last) && last == size) return;
@@ -519,7 +500,7 @@ namespace LyRDM.Wpf
         {
             if (_clients.TryGetValue(id, out var rdp))
             {
-                try { if (rdp.Connected == 1) rdp.Disconnect(); } catch { }
+                try { if (rdp.Connected == RdpConnected) rdp.Disconnect(); } catch { }
                 _clients.Remove(id);
             }
             _items.Remove(id);
@@ -541,7 +522,7 @@ namespace LyRDM.Wpf
         {
             foreach (var rdp in _clients.Values)
             {
-                try { if (rdp.Connected == 1) rdp.Disconnect(); } catch { }
+                try { if (rdp.Connected == RdpConnected) rdp.Disconnect(); } catch { }
             }
             foreach (var pop in _popouts.Values)
             {

@@ -76,7 +76,7 @@ namespace LyRDM.Wpf
         public void FocusTerminal()
         {
             if (TerminalView.CoreWebView2 != null)
-                PostToPage(new { type = "focus" });
+                PostToPage("focus");
         }
 
         private void ReconnectBtn_Click(object sender, RoutedEventArgs e)
@@ -113,27 +113,19 @@ namespace LyRDM.Wpf
             }
         }
 
-        private void PostToPage(object payload)
+        // 直接按消息类型拼 JSON，避免每段终端输出都做匿名对象反射（发出的 JSON 与原先逐字节一致）
+        private void PostToPage(string type, string data = null)
         {
             if (_disposedControl) return;
             if (!Dispatcher.CheckAccess())
             {
-                Dispatcher.BeginInvoke(new Action(() => PostToPage(payload)));
+                Dispatcher.BeginInvoke(new Action(() => PostToPage(type, data)));
                 return;
             }
 
-            string json;
-            var typeProp = payload.GetType().GetProperty("type");
-            var typeName = typeProp?.GetValue(payload) as string;
-            if (typeName == "output")
-            {
-                var data = payload.GetType().GetProperty("data").GetValue(payload) as string;
-                json = "{\"type\":\"output\",\"data\":\"" + data + "\"}";
-            }
-            else
-            {
-                json = "{\"type\":\"" + typeName + "\"}";
-            }
+            string json = string.Equals(type, "output", StringComparison.Ordinal)
+                ? "{\"type\":\"output\",\"data\":\"" + (data ?? "") + "\"}"
+                : "{\"type\":\"" + type + "\"}";
 
             if (!_webReady || TerminalView.CoreWebView2 == null)
             {
@@ -146,7 +138,7 @@ namespace LyRDM.Wpf
 
         private void WriteRawToTerminal(byte[] bytes)
         {
-            PostToPage(new { type = "output", data = Convert.ToBase64String(bytes) });
+            PostToPage("output", Convert.ToBase64String(bytes));
         }
 
         private void WriteLocalTip(string text)
@@ -166,18 +158,7 @@ namespace LyRDM.Wpf
                     switch (msg.Type)
                     {
                         case "ready":
-                            _webReady = true;
-                            if (msg.Cols > 0) _cols = msg.Cols;
-                            if (msg.Rows > 0) _rows = msg.Rows;
-                            while (_pendingMessages.Count > 0)
-                            {
-                                TerminalView.CoreWebView2?.PostWebMessageAsString(_pendingMessages.Dequeue());
-                            }
-                            if (_shell != null)
-                            {
-                                ResizeShellPty(_cols, _rows);
-                                PostToPage(new { type = "focus" });
-                            }
+                            HandleWebReady(msg);
                             break;
 
                         case "data":
@@ -246,20 +227,38 @@ namespace LyRDM.Wpf
 
         internal static void ParseAddress(string address, out string host, out int port)
         {
-            host = (address ?? "").Trim();
-            port = 22;
-            var firstColon = host.IndexOf(':');
-            var lastColon = host.LastIndexOf(':');
-            if (firstColon > 0 && firstColon == lastColon)
+            SshClientFactory.ParseAddress(address, out host, out port);
+        }
+
+        private void HandleWebReady(SshWebMessage msg)
+        {
+            _webReady = true;
+            if (msg.Cols > 0) _cols = msg.Cols;
+            if (msg.Rows > 0) _rows = msg.Rows;
+            while (_pendingMessages.Count > 0)
+                TerminalView.CoreWebView2?.PostWebMessageAsString(_pendingMessages.Dequeue());
+            if (_shell != null)
             {
-                var portText = host.Substring(lastColon + 1);
-                int parsed;
-                if (int.TryParse(portText, out parsed) && parsed > 0 && parsed <= 65535)
-                {
-                    port = parsed;
-                    host = host.Substring(0, lastColon);
-                }
+                ResizeShellPty(_cols, _rows);
+                PostToPage("focus");
             }
+        }
+
+        private bool ValidateKeyAuth(string keyPath, string keyPassCipher, string keyPass)
+        {
+            if (string.IsNullOrEmpty(keyPath) || !File.Exists(keyPath))
+            {
+                WriteLocalTip("\x1b[31m" + string.Format(Strings.SshMsgKeyFileNotFound, keyPath) + "\x1b[0m\r\n");
+                ReconnectBtn.Visibility = Visibility.Visible;
+                return false;
+            }
+            if (!string.IsNullOrEmpty(keyPassCipher) && string.IsNullOrEmpty(keyPass))
+            {
+                WriteLocalTip("\x1b[31m" + Strings.SshMsgKeyPassDecryptFail + "\x1b[0m\r\n");
+                ReconnectBtn.Visibility = Visibility.Visible;
+                return false;
+            }
+            return true;
         }
 
         private async Task StartConnectAsync()
@@ -275,23 +274,11 @@ namespace LyRDM.Wpf
                 return;
             }
 
-            bool useKey = string.Equals(_item.sshAuthType, "key", StringComparison.OrdinalIgnoreCase);
+            bool useKey = SshClientFactory.IsKeyAuth(_item);
             var keyPath = (_item.sshKeyPath ?? "").Trim();
             var keyPassCipher = _item.sshKeyPass ?? "";
             var keyPass = SecretProtector.Unprotect(keyPassCipher);
-            if (useKey && (string.IsNullOrEmpty(keyPath) || !File.Exists(keyPath)))
-            {
-                WriteLocalTip("\x1b[31m" + string.Format(Strings.SshMsgKeyFileNotFound, keyPath) + "\x1b[0m\r\n");
-                ReconnectBtn.Visibility = Visibility.Visible;
-                return;
-            }
-            if (useKey && !string.IsNullOrEmpty(keyPassCipher) && string.IsNullOrEmpty(keyPass))
-            {
-                WriteLocalTip("\x1b[31m" + Strings.SshMsgKeyPassDecryptFail + "\x1b[0m\r\n");
-                ReconnectBtn.Visibility = Visibility.Visible;
-                return;
-            }
-
+            if (useKey && !ValidateKeyAuth(keyPath, keyPassCipher, keyPass)) return;
             _connecting = true;
             Disconnect(false);
             ReconnectBtn.Visibility = Visibility.Collapsed;
@@ -305,23 +292,21 @@ namespace LyRDM.Wpf
                 var pwd = _item.password ?? "";
                 var result = await Task.Run(() =>
                 {
-                    SshClient client;
-                    if (useKey)
+                    var keyFile = useKey ? SshClientFactory.CreatePrivateKeyFileFromPlain(keyPath, keyPass) : null;
+                    var client = SshClientFactory.CreateSshClient(host, port, user, pwd, keyFile,
+                        () => hostKeyRejected = true);
+                    try
                     {
-                        var keyFile = string.IsNullOrEmpty(keyPass)
-                            ? new PrivateKeyFile(keyPath)
-                            : new PrivateKeyFile(keyPath, keyPass);
-                        client = new SshClient(host, port, user, keyFile);
+                        client.Connect();
+                        var shell = client.CreateShellStream("xterm-256color", (uint)cols, (uint)rows, 0, 0, 32768);
+                        return new { Client = client, Shell = shell };
                     }
-                    else
+                    catch
                     {
-                        client = new SshClient(host, port, user, pwd);
+                        // 连接或建流失败时主动释放底层客户端，避免残留未关闭的 TCP 连接
+                        try { client.Dispose(); } catch { }
+                        throw;
                     }
-                    client.HostKeyReceived += (s, ev) => { HostKeyManager.Handle(host, port, ev); if (!ev.CanTrust) hostKeyRejected = true; };
-                    client.KeepAliveInterval = TimeSpan.FromSeconds(30);
-                    client.Connect();
-                    var shell = client.CreateShellStream("xterm-256color", (uint)cols, (uint)rows, 0, 0, 32768);
-                    return new { Client = client, Shell = shell };
                 });
 
                 if (_disposedControl)
@@ -350,7 +335,7 @@ namespace LyRDM.Wpf
                 _ = Task.Run(() => MonitorSession(clientRef, shellRef, token));
 
                 ResizeShellPty(_cols, _rows);
-                PostToPage(new { type = "focus" });
+                PostToPage("focus");
             }
             catch (Exception ex)
             {

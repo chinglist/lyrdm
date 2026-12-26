@@ -98,7 +98,7 @@ namespace LyRDM.Wpf
                 string key = MakeKey(host, port);
                 var existing = FindEntry(key);
 
-                // 情况 B：已有记录且一致 -> 静默放行
+                // 已有记录且一致 -> 静默放行
                 if (existing != null && string.Equals(existing.Fingerprint, fp, StringComparison.OrdinalIgnoreCase))
                 {
                     ev.CanTrust = true;
@@ -106,48 +106,52 @@ namespace LyRDM.Wpf
                 }
 
                 bool isMismatch = existing != null;
-                bool accepted = false;
+                bool accepted = PromptTrustDialog(host, port, ev.HostKeyName,
+                    isMismatch ? existing.Fingerprint : null, fp, isMismatch);
 
-                // 后台握手线程同步切回 UI 线程弹窗，等用户作出决定后再让握手继续
-                var app = Application.Current;
-                if (app != null && app.Dispatcher != null)
-                {
-                    accepted = app.Dispatcher.Invoke(new Func<bool>(() =>
-                    {
-                        var dlg = new HostKeyWindow(host, port, ev.HostKeyName, isMismatch ? existing.Fingerprint : null, fp);
-                        try
-                        {
-                            var owner = app.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive && !ReferenceEquals(w, dlg));
-                            if (owner != null)
-                            {
-                                dlg.Owner = owner;
-                                dlg.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterOwner;
-                            }
-                            dlg.ShowDialog();
-                        }
-                        catch
-                        {
-                            dlg.ShowDialog();
-                        }
-                        return dlg.Accepted;
-                    }));
-                }
-
-                if (accepted)
-                {
-                    SaveEntry(key, new HostKeyEntry { Fingerprint = fp, Algorithm = ev.HostKeyName ?? "", FirstSeen = DateTime.Now });
-                    ev.CanTrust = true;
-                }
-                else
+                if (!accepted)
                 {
                     ev.CanTrust = false;
+                    return;
                 }
+
+                SaveEntry(key, new HostKeyEntry { Fingerprint = fp, Algorithm = ev.HostKeyName ?? "", FirstSeen = DateTime.Now });
+                ev.CanTrust = true;
             }
             catch
             {
                 // 校验过程自身出错一律拒绝（fail-closed）
                 try { ev.CanTrust = false; } catch { }
             }
+        }
+
+        // 后台握手线程同步切回 UI 线程弹窗，等用户作出决定后再让握手继续；无 UI 上下文时视为拒绝
+        private static bool PromptTrustDialog(string host, int port, string keyName,
+            string oldFingerprint, string newFingerprint, bool isMismatch)
+        {
+            var app = Application.Current;
+            if (app == null || app.Dispatcher == null) return false;
+
+            return app.Dispatcher.Invoke(new Func<bool>(() =>
+            {
+                var dlg = new HostKeyWindow(host, port, keyName, isMismatch ? oldFingerprint : null, newFingerprint);
+                try
+                {
+                    var owner = app.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive && !ReferenceEquals(w, dlg));
+                    if (owner != null)
+                    {
+                        dlg.Owner = owner;
+                        dlg.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterOwner;
+                    }
+                }
+                catch
+                {
+                    // 设置 Owner 失败不阻断弹窗，按默认窗口位置显示
+                }
+
+                dlg.ShowDialog();   // 只调用一次；异常直接交给外层 fail-closed 拒绝
+                return dlg.Accepted;
+            }));
         }
     }
 }

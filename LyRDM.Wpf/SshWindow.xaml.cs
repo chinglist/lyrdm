@@ -45,12 +45,10 @@ namespace LyRDM.Wpf
             if (SftpDrawer == null) return;
             string name = null;
             ConfigModel.Items item = null;
-            if (SessionTabs.SelectedItem is TabItem t)
+            if (SessionTabs.SelectedItem is TabItem t && t.Content is SshTerminalControl ctrl)
             {
-                if (t.Header is StackPanel sp && sp.Children.Count > 0 && sp.Children[0] is TextBlock tb)
-                    name = tb.Text;
-                if (t.Content is SshTerminalControl ctrl)
-                    item = ctrl.CurrentItem;
+                item = ctrl.CurrentItem;
+                if (item != null) name = item.name;
             }
             SftpDrawer.SetTargetSession(name, item);
         }
@@ -77,36 +75,11 @@ namespace LyRDM.Wpf
         private void AddTabFor(ConfigModel.Items item, SshTerminalControl terminal)
         {
             var tab = new TabItem { Tag = item.id };
-            var header = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(2, 0, 2, 0) };
-            var nameTb = new TextBlock
-            {
-                Text = item.name,
-                FontSize = 13,
-                Foreground = new SolidColorBrush(Color.FromRgb(0x1F, 0x29, 0x37)),
-                VerticalAlignment = VerticalAlignment.Center,
-                Margin = new Thickness(0, 0, 10, 0),
-                TextTrimming = TextTrimming.CharacterEllipsis,
-                MaxWidth = 180
-            };
-            var closeBtn = new Button
-            {
-                Content = "✕",
-                Width = 20,
-                Height = 20,
-                FontSize = 11,
-                Cursor = Cursors.Hand,
-                Background = Brushes.Transparent,
-                BorderThickness = new Thickness(0),
-                Foreground = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8))
-            };
-            closeBtn.Click += (s, e) =>
+            tab.Header = SessionTabHeader.Create(item.name, (s, e) =>
             {
                 e.Handled = true;
                 CloseSession(item.id);
-            };
-            header.Children.Add(nameTb);
-            header.Children.Add(closeBtn);
-            tab.Header = header;
+            });
             tab.Content = terminal;
 
             SessionTabs.Items.Add(tab);
@@ -142,7 +115,8 @@ namespace LyRDM.Wpf
         }
 
         private void SshWindow_Closing(object sender, System.ComponentModel.CancelEventArgs e)
-        {            SftpDrawer?.DisposePanel();
+        {
+            SftpDrawer?.DisposePanel();
 
             foreach (var ctrl in _sessions.Values)
             {
