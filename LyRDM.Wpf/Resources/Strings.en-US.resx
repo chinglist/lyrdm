@@ -1,161 +1,516 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
-  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
-  <resheader name="version"><value>2.0</value></resheader>
-  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
   <!-- Common -->
-  <data name="AppTitle" xml:space="preserve"><value>LyRDM Remote Desktop Manager</value></data>
-  <data name="AppSubtitle" xml:space="preserve"><value>Remote Desktop Manager</value></data>
-  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
-  <data name="Save" xml:space="preserve"><value>Save</value></data>
-  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
-  <data name="Close" xml:space="preserve"><value>Close</value></data>
-  <data name="Tip" xml:space="preserve"><value>Tip</value></data>
-  <data name="Error" xml:space="preserve"><value>Error</value></data>
-  <data name="Minimize" xml:space="preserve"><value>Minimize</value></data>
-  <data name="Maximize" xml:space="preserve"><value>Maximize / Restore</value></data>
-  <data name="Connect" xml:space="preserve"><value>Connect</value></data>
-  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
-  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
-
+  <data name="AppTitle" xml:space="preserve">
+    <value>LyRDM Remote Desktop Manager</value>
+  </data>
+  <data name="AppSubtitle" xml:space="preserve">
+    <value>Remote Desktop Manager</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Tip" xml:space="preserve">
+    <value>Tip</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="Minimize" xml:space="preserve">
+    <value>Minimize</value>
+  </data>
+  <data name="Maximize" xml:space="preserve">
+    <value>Maximize / Restore</value>
+  </data>
+  <data name="Connect" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
   <!-- Main window -->
-  <data name="SearchTip" xml:space="preserve"><value>Search by name, address, or remarks</value></data>
-  <data name="NewConnection" xml:space="preserve"><value>＋ New Connection</value></data>
-  <data name="CountFormat" xml:space="preserve"><value>{0} connections</value></data>
-  <data name="CountMatchFormat" xml:space="preserve"><value>, {0} matched</value></data>
-  <data name="EmptyTitle" xml:space="preserve"><value>No remote connections yet</value></data>
-  <data name="EmptyHint" xml:space="preserve"><value>Click "New Connection" at the top right to add one</value></data>
-  <data name="QuickNew" xml:space="preserve"><value>＋ Create Now</value></data>
-  <data name="ConnectConfirmTitle" xml:space="preserve"><value>Connect Confirmation</value></data>
-  <data name="ConnectConfirmFormat" xml:space="preserve"><value>Are you sure you want to connect to [{0}]?</value></data>
-  <data name="DeleteConfirmTitle" xml:space="preserve"><value>Delete Confirmation</value></data>
-  <data name="DeleteConfirmFormat" xml:space="preserve"><value>Are you sure you want to delete connection [{0}]? This cannot be undone.</value></data>
-
+  <data name="SearchTip" xml:space="preserve">
+    <value>Search by name, address, or remarks</value>
+  </data>
+  <data name="NewConnection" xml:space="preserve">
+    <value>＋ New Connection</value>
+  </data>
+  <data name="CountFormat" xml:space="preserve">
+    <value>{0} connections</value>
+  </data>
+  <data name="CountMatchFormat" xml:space="preserve">
+    <value>, {0} matched</value>
+  </data>
+  <data name="EmptyTitle" xml:space="preserve">
+    <value>No remote connections yet</value>
+  </data>
+  <data name="EmptyHint" xml:space="preserve">
+    <value>Click "New Connection" at the top right to add one</value>
+  </data>
+  <data name="QuickNew" xml:space="preserve">
+    <value>＋ Create Now</value>
+  </data>
+  <data name="ConnectConfirmTitle" xml:space="preserve">
+    <value>Connect Confirmation</value>
+  </data>
+  <data name="ConnectConfirmFormat" xml:space="preserve">
+    <value>Are you sure you want to connect to [{0}]?</value>
+  </data>
+  <data name="DeleteConfirmTitle" xml:space="preserve">
+    <value>Delete Confirmation</value>
+  </data>
+  <data name="DeleteConfirmFormat" xml:space="preserve">
+    <value>Are you sure you want to delete connection [{0}]? This cannot be undone.</value>
+  </data>
   <!-- Connection card -->
-  <data name="NoPreview" xml:space="preserve"><value>No preview</value></data>
-  <data name="AutoGeneratePreview" xml:space="preserve"><value>Generated after connecting</value></data>
-  <data name="NamePlaceholder" xml:space="preserve"><value>Connection name</value></data>
-  <data name="RemarkPlaceholder" xml:space="preserve"><value>Remarks</value></data>
-  <data name="NoUsername" xml:space="preserve"><value>(No username set)</value></data>
-  <data name="NoRemark" xml:space="preserve"><value>(No remarks)</value></data>
-
+  <data name="NoPreview" xml:space="preserve">
+    <value>No preview</value>
+  </data>
+  <data name="AutoGeneratePreview" xml:space="preserve">
+    <value>Generated after connecting</value>
+  </data>
+  <data name="NamePlaceholder" xml:space="preserve">
+    <value>Connection name</value>
+  </data>
+  <data name="RemarkPlaceholder" xml:space="preserve">
+    <value>Remarks</value>
+  </data>
+  <data name="NoUsername" xml:space="preserve">
+    <value>(No username set)</value>
+  </data>
+  <data name="NoRemark" xml:space="preserve">
+    <value>(No remarks)</value>
+  </data>
   <!-- New / Edit connection -->
-  <data name="NewConnectionTitle" xml:space="preserve"><value>New Connection</value></data>
-  <data name="NewConnectionHeader" xml:space="preserve"><value>New Remote Connection</value></data>
-  <data name="EditConnectionTitle" xml:space="preserve"><value>Edit Connection</value></data>
-  <data name="EditConnectionHeader" xml:space="preserve"><value>Edit Remote Connection</value></data>
-  <data name="ConnectionType" xml:space="preserve"><value>Connection Type</value></data>
-  <data name="ProtocolRdp" xml:space="preserve"><value>RDP Remote Desktop</value></data>
-  <data name="ProtocolSsh" xml:space="preserve"><value>SSH Terminal</value></data>
-  <data name="FieldName" xml:space="preserve"><value>Name</value></data>
-  <data name="HostAddress" xml:space="preserve"><value>Host Address (IP / Domain)</value></data>
-  <data name="Port" xml:space="preserve"><value>Port</value></data>
-  <data name="Username" xml:space="preserve"><value>Username</value></data>
-  <data name="Password" xml:space="preserve"><value>Password</value></data>
-  <data name="SshAuthType" xml:space="preserve"><value>Authentication</value></data>
-  <data name="SshAuthPassword" xml:space="preserve"><value>Password</value></data>
-  <data name="SshAuthKey" xml:space="preserve"><value>Private Key</value></data>
-  <data name="PrivateKeyFile" xml:space="preserve"><value>Private Key File</value></data>
-  <data name="Browse" xml:space="preserve"><value>Browse...</value></data>
-  <data name="KeyPathRequired" xml:space="preserve"><value>Please select a valid existing private key file.</value></data>
-  <data name="SshKeyPassLabel" xml:space="preserve"><value>Key Passphrase (Optional)</value></data>
-  <data name="SshKeyPassHint" xml:space="preserve"><value>Unlocks an encrypted private key (passphrase). Leave blank if none; stored encrypted.</value></data>
-  <data name="PwdShowPlain" xml:space="preserve"><value>Show password</value></data>
-  <data name="PwdHidePlain" xml:space="preserve"><value>Hide password</value></data>
-  <data name="SshKeyPassTestTooltip" xml:space="preserve"><value>Test key passphrase (local check only)</value></data>
-  <data name="SshKeyPassTestSuccess" xml:space="preserve"><value>✓ Correct passphrase — private key unlocked</value></data>
-  <data name="SshTestRunning" xml:space="preserve"><value>Checking...</value></data>
-  <data name="SshTestKeyLocalFailFormat" xml:space="preserve"><value>✗ Wrong passphrase or unsupported key format</value></data>
-  <data name="Remark" xml:space="preserve"><value>Remarks</value></data>
-  <data name="ConfirmBeforeConnect" xml:space="preserve"><value>Ask for confirmation before connecting</value></data>
-  <data name="NameRequired" xml:space="preserve"><value>Please enter a connection name.</value></data>
-  <data name="HostRequired" xml:space="preserve"><value>Please enter a host address.</value></data>
-
+  <data name="NewConnectionTitle" xml:space="preserve">
+    <value>New Connection</value>
+  </data>
+  <data name="NewConnectionHeader" xml:space="preserve">
+    <value>New Remote Connection</value>
+  </data>
+  <data name="EditConnectionTitle" xml:space="preserve">
+    <value>Edit Connection</value>
+  </data>
+  <data name="EditConnectionHeader" xml:space="preserve">
+    <value>Edit Remote Connection</value>
+  </data>
+  <data name="ConnectionType" xml:space="preserve">
+    <value>Connection Type</value>
+  </data>
+  <data name="ProtocolRdp" xml:space="preserve">
+    <value>RDP Remote Desktop</value>
+  </data>
+  <data name="ProtocolSsh" xml:space="preserve">
+    <value>SSH Terminal</value>
+  </data>
+  <data name="FieldName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="HostAddress" xml:space="preserve">
+    <value>Host Address (IP / Domain)</value>
+  </data>
+  <data name="Port" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="Username" xml:space="preserve">
+    <value>Username</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="SshAuthType" xml:space="preserve">
+    <value>Authentication</value>
+  </data>
+  <data name="SshAuthPassword" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="SshAuthKey" xml:space="preserve">
+    <value>Private Key</value>
+  </data>
+  <data name="PrivateKeyFile" xml:space="preserve">
+    <value>Private Key File</value>
+  </data>
+  <data name="Browse" xml:space="preserve">
+    <value>Browse...</value>
+  </data>
+  <data name="KeyPathRequired" xml:space="preserve">
+    <value>Please select a valid existing private key file.</value>
+  </data>
+  <data name="SshKeyPassLabel" xml:space="preserve">
+    <value>Key Passphrase (Optional)</value>
+  </data>
+  <data name="SshKeyPassHint" xml:space="preserve">
+    <value>Unlocks an encrypted private key (passphrase). Leave blank if none; stored encrypted.</value>
+  </data>
+  <data name="PwdShowPlain" xml:space="preserve">
+    <value>Show password</value>
+  </data>
+  <data name="PwdHidePlain" xml:space="preserve">
+    <value>Hide password</value>
+  </data>
+  <data name="SshKeyPassTestTooltip" xml:space="preserve">
+    <value>Test key passphrase (local check only)</value>
+  </data>
+  <data name="SshKeyPassTestSuccess" xml:space="preserve">
+    <value>✓ Correct passphrase — private key unlocked</value>
+  </data>
+  <data name="SshTestRunning" xml:space="preserve">
+    <value>Checking...</value>
+  </data>
+  <data name="SshTestKeyLocalFailFormat" xml:space="preserve">
+    <value>✗ Wrong passphrase or unsupported key format</value>
+  </data>
+  <data name="Remark" xml:space="preserve">
+    <value>Remarks</value>
+  </data>
+  <data name="ConfirmBeforeConnect" xml:space="preserve">
+    <value>Ask for confirmation before connecting</value>
+  </data>
+  <data name="NameRequired" xml:space="preserve">
+    <value>Please enter a connection name.</value>
+  </data>
+  <data name="HostRequired" xml:space="preserve">
+    <value>Please enter a host address.</value>
+  </data>
   <!-- Session window -->
-  <data name="RdpWindowTitle" xml:space="preserve"><value>Remote Desktop</value></data>
-  <data name="SessionTitle" xml:space="preserve"><value>Remote Desktop Session</value></data>
-  <data name="IndependentWindow" xml:space="preserve"><value>Detached Window</value></data>
-  <data name="RemoteFullScreen" xml:space="preserve"><value>Remote Full Screen</value></data>
-  <data name="RemoteFullScreenToggle" xml:space="preserve"><value>Remote Full Screen / Exit</value></data>
-  <data name="ReturnToTab" xml:space="preserve"><value>Return to Tab</value></data>
-  <data name="CloseSession" xml:space="preserve"><value>Close Session</value></data>
-  <data name="InitRdpFailedFormat" xml:space="preserve"><value>Failed to initialize remote desktop: {0}</value></data>
-  <data name="ConnectingFormat" xml:space="preserve"><value>Connecting to [{0}], please wait...</value></data>
-  <data name="DisconnectedFormat" xml:space="preserve"><value>[{0}], disconnected</value></data>
-
+  <data name="RdpWindowTitle" xml:space="preserve">
+    <value>Remote Desktop</value>
+  </data>
+  <data name="SessionTitle" xml:space="preserve">
+    <value>Remote Desktop Session</value>
+  </data>
+  <data name="IndependentWindow" xml:space="preserve">
+    <value>Detached Window</value>
+  </data>
+  <data name="RemoteFullScreen" xml:space="preserve">
+    <value>Remote Full Screen</value>
+  </data>
+  <data name="RemoteFullScreenToggle" xml:space="preserve">
+    <value>Remote Full Screen / Exit</value>
+  </data>
+  <data name="ReturnToTab" xml:space="preserve">
+    <value>Return to Tab</value>
+  </data>
+  <data name="CloseSession" xml:space="preserve">
+    <value>Close Session</value>
+  </data>
+  <data name="InitRdpFailedFormat" xml:space="preserve">
+    <value>Failed to initialize remote desktop: {0}</value>
+  </data>
+  <data name="ConnectingFormat" xml:space="preserve">
+    <value>Connecting to [{0}], please wait...</value>
+  </data>
+  <data name="DisconnectedFormat" xml:space="preserve">
+    <value>[{0}], disconnected</value>
+  </data>
   <!-- Settings -->
-  <data name="Language" xml:space="preserve"><value>Interface Language</value></data>
-  <data name="LanguageSystem" xml:space="preserve"><value>Follow System</value></data>
-  <data name="LanguageZhCN" xml:space="preserve"><value>简体中文</value></data>
-  <data name="LanguageEnUS" xml:space="preserve"><value>English</value></data>
-  <data name="CredSsp" xml:space="preserve"><value>CredSSP Compatibility (Encryption Oracle Remediation)</value></data>
-  <data name="CredSspSwitch" xml:space="preserve"><value>Enable CredSSP compatibility mode</value></data>
-  <data name="CredSspDesc" xml:space="preserve"><value>When enabled, sets AllowEncryptionOracle to 2 to connect to legacy hosts without the CredSSP security update. This lowers system security and requires administrator privileges.</value></data>
-  <data name="RestartRequired" xml:space="preserve"><value>Settings saved. Restart the application to apply.</value></data>
-  <data name="CredSspApplyFailed" xml:space="preserve"><value>Failed to apply CredSSP setting or administrator privileges were not granted. Please edit the registry manually.</value></data>
-  <data name="VersionFormat" xml:space="preserve"><value>Version {0}</value></data>
-  <data name="SshWindowTitle" xml:space="preserve"><value>SSH Sessions</value></data>
-  <data name="SshReconnect" xml:space="preserve"><value>Reconnect</value></data>
-<data name="SshKeyFileFilter" xml:space="preserve"><value>SSH Private Key (*.pem;*.key;id_rsa;id_ed25519)|*.pem;*.key;id_rsa;id_ed25519|All files (*.*)|*.*</value></data>
-<data name="SshMsgWebViewInitFail" xml:space="preserve"><value>[WebView2 initialization failed] {0}</value></data>
-<data name="SshMsgMsgError" xml:space="preserve"><value>[Message handling error] {0}</value></data>
-<data name="SshMsgHostUserEmpty" xml:space="preserve"><value>[Configuration error] Host or username is required.</value></data>
-<data name="SshMsgKeyFileNotFound" xml:space="preserve"><value>[Configuration error] Private key file not found: {0}</value></data>
-<data name="SshMsgKeyPassDecryptFail" xml:space="preserve"><value>[Configuration error] Failed to decrypt the key passphrase (Windows user or PC changed). Please re-enter it in Edit Connection.</value></data>
-<data name="SshMsgConnectingFormat" xml:space="preserve"><value>Connecting to {0}@{1}:{2} ({3})...</value></data>
-<data name="SshMsgConnectFailed" xml:space="preserve"><value>[Connection failed] {0}</value></data>
-<data name="SshMsgSessionClosed" xml:space="preserve"><value>[Session disconnected]</value></data>
-  <data name="SshFileTransfer" xml:space="preserve"><value>File Transfer</value></data>
-  <data name="SshCurrentTargetFormat" xml:space="preserve"><value>Current target: {0}</value></data>
-  <data name="SshTransferFiles" xml:space="preserve"><value>Remote Files</value></data>
-  <data name="SshTransferQueue" xml:space="preserve"><value>Transfer Queue</value></data>
-  <data name="SshColName" xml:space="preserve"><value>Name</value></data>
-  <data name="SshColSize" xml:space="preserve"><value>Size</value></data>
-  <data name="SshColModified" xml:space="preserve"><value>Modified</value></data>
-  <data name="SshUpload" xml:space="preserve"><value>Upload</value></data>
-  <data name="SshDownload" xml:space="preserve"><value>Download</value></data>
-  <data name="SshDirConnecting" xml:space="preserve"><value>Connecting to SFTP...</value></data>
-  <data name="SshDirLoading" xml:space="preserve"><value>Loading directory...</value></data>
-  <data name="SshDirLoadFailedFormat" xml:space="preserve"><value>Failed to load directory: {0}</value></data>
-  <data name="SshDirEmpty" xml:space="preserve"><value>(Empty directory)</value></data>
-  <data name="SshDirUp" xml:space="preserve"><value>Up one level</value></data>
-  <data name="SshDirRefresh" xml:space="preserve"><value>Refresh</value></data>
-  <data name="SshDirNoTarget" xml:space="preserve"><value>Select a valid SSH session</value></data>
-  <data name="SshTransferCancel" xml:space="preserve"><value>Cancel</value></data>
-  <data name="SshTransferStateCanceled" xml:space="preserve"><value>Canceled</value></data>
-  <data name="SshTransferStateFailedFormat" xml:space="preserve"><value>Failed: {0}</value></data>
-  <data name="SshSelectFileFirst" xml:space="preserve"><value>Select a file to download first</value></data>
-  <data name="SshUploadTargetNotReady" xml:space="preserve"><value>Folder is still loading, please try again shortly</value></data>
-  <data name="SshQueueEmpty" xml:space="preserve"><value>No transfer tasks</value></data>
-  <data name="HostKeyTrustTitle" xml:space="preserve"><value>First connection - Verify host fingerprint</value></data>
-  <data name="HostKeyMismatchTitle" xml:space="preserve"><value>Warning: Server host key changed</value></data>
-  <data name="HostKeyFirstBody" xml:space="preserve"><value>This is your first connection to this server. Verify its public key fingerprint. Once saved, future connections will be verified automatically and connect silently when matching.</value></data>
-  <data name="HostKeyMismatchBody" xml:space="preserve"><value>The server fingerprint differs from the saved record! Possible causes: OS reinstallation, SSH service reset, this IP reassigned to another machine, or an active man-in-the-middle attack.</value></data>
-  <data name="HostKeyAddressFormat" xml:space="preserve"><value>Server: {0}</value></data>
-  <data name="HostKeyAlgFormat" xml:space="preserve"><value>Key algorithm: {0}</value></data>
-  <data name="HostKeyOldLabel" xml:space="preserve"><value>Saved fingerprint</value></data>
-  <data name="HostKeyNewLabel" xml:space="preserve"><value>Received fingerprint</value></data>
-  <data name="HostKeyFingerprintLabel" xml:space="preserve"><value>Public key fingerprint (SHA256)</value></data>
-  <data name="HostKeyFirstTip" xml:space="preserve"><value>If you have console access, verify with ssh-keygen -lf on the server. Auto-cancels after 5 minutes of inactivity.</value></data>
-  <data name="HostKeyMismatchTip" xml:space="preserve"><value>For safety, Reject is the default. Only choose update if you confirmed the server key changed legitimately. Auto-rejects after 5 minutes.</value></data>
-  <data name="HostKeyTrustSaveBtn" xml:space="preserve"><value>Trust &amp; Save</value></data>
-  <data name="HostKeyCancelBtn" xml:space="preserve"><value>Cancel</value></data>
-  <data name="HostKeyRejectBtn" xml:space="preserve"><value>Reject</value></data>
-  <data name="HostKeyUpdateBtn" xml:space="preserve"><value>Verified change - Update &amp; Connect</value></data>
-  <data name="SshHostKeyRejectedTip" xml:space="preserve"><value>Connection canceled: server host key was not trusted (click Reconnect to try again)</value></data>
-  <data name="SshDropUploadHintFormat" xml:space="preserve"><value>Drop to upload to: {0}</value></data>
-  <data name="SshDropNoFiles" xml:space="preserve"><value>No transferable files found (the dropped folder is empty or unreadable)</value></data>
-  <data name="SshDragOutDirTip" xml:space="preserve"><value>Drag files to Desktop or a local folder (to move a whole remote folder, open it and Ctrl/Shift-select files)</value></data>
-  <data name="SshDragPreparing" xml:space="preserve"><value>Preparing drag files (downloading to local cache)...</value></data>
-  <data name="SshDragPreparingTitleFormat" xml:space="preserve"><value>Preparing files for drag ({0})</value></data>
-  <data name="SshDragReadyTitle" xml:space="preserve"><value>Files ready to drag out</value></data>
-  <data name="SshDragPreparingPctFormat" xml:space="preserve"><value>Downloading to local cache... {0}%</value></data>
-  <data name="SshDragReleasedContinueFormat" xml:space="preserve"><value>Released; still preparing in background... {0}%</value></data>
-  <data name="SshDragHoldToTarget" xml:space="preserve"><value>⇢ Hold and drag to Desktop or a folder</value></data>
-  <data name="SshDragOpenCache" xml:space="preserve"><value>Open cache folder and drag manually</value></data>
-  <data name="SshDragProbeTip" xml:space="preserve"><value>Drag large files to a folder and release; download to that folder starts automatically</value></data>
-  <data name="SshOverwriteAskFormat" xml:space="preserve"><value>A file named "{0}" already exists in the target folder.&#x0A;Yes: replace after download completes (cancel keeps old file)&#x0A;No: keep both with a new name&#x0A;Cancel: skip this file</value></data>
-  <data name="SshOverwriteTitle" xml:space="preserve"><value>File already exists</value></data>
+  <data name="Language" xml:space="preserve">
+    <value>Interface Language</value>
+  </data>
+  <data name="LanguageSystem" xml:space="preserve">
+    <value>Follow System</value>
+  </data>
+  <data name="LanguageZhCN" xml:space="preserve">
+    <value>简体中文</value>
+  </data>
+  <data name="LanguageEnUS" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="CredSsp" xml:space="preserve">
+    <value>CredSSP Compatibility (Encryption Oracle Remediation)</value>
+  </data>
+  <data name="CredSspSwitch" xml:space="preserve">
+    <value>Enable CredSSP compatibility mode</value>
+  </data>
+  <data name="CredSspDesc" xml:space="preserve">
+    <value>When enabled, sets AllowEncryptionOracle to 2 to connect to legacy hosts without the CredSSP security update. This lowers system security and requires administrator privileges.</value>
+  </data>
+  <data name="RestartRequired" xml:space="preserve">
+    <value>Settings saved. Restart the application to apply.</value>
+  </data>
+  <data name="CredSspApplyFailed" xml:space="preserve">
+    <value>Failed to apply CredSSP setting or administrator privileges were not granted. Please edit the registry manually.</value>
+  </data>
+  <data name="VersionFormat" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="SshWindowTitle" xml:space="preserve">
+    <value>SSH Sessions</value>
+  </data>
+  <data name="SshReconnect" xml:space="preserve">
+    <value>Reconnect</value>
+  </data>
+  <data name="SshKeyFileFilter" xml:space="preserve">
+    <value>SSH Private Key (*.pem;*.key;id_rsa;id_ed25519)|*.pem;*.key;id_rsa;id_ed25519|All files (*.*)|*.*</value>
+  </data>
+  <data name="SshMsgWebViewInitFail" xml:space="preserve">
+    <value>[WebView2 initialization failed] {0}</value>
+  </data>
+  <data name="SshMsgMsgError" xml:space="preserve">
+    <value>[Message handling error] {0}</value>
+  </data>
+  <data name="SshMsgHostUserEmpty" xml:space="preserve">
+    <value>[Configuration error] Host or username is required.</value>
+  </data>
+  <data name="SshMsgKeyFileNotFound" xml:space="preserve">
+    <value>[Configuration error] Private key file not found: {0}</value>
+  </data>
+  <data name="SshMsgKeyPassDecryptFail" xml:space="preserve">
+    <value>[Configuration error] Failed to decrypt the key passphrase (Windows user or PC changed). Please re-enter it in Edit Connection.</value>
+  </data>
+  <data name="SshMsgConnectingFormat" xml:space="preserve">
+    <value>Connecting to {0}@{1}:{2} ({3})...</value>
+  </data>
+  <data name="SshMsgConnectFailed" xml:space="preserve">
+    <value>[Connection failed] {0}</value>
+  </data>
+  <data name="SshMsgSessionClosed" xml:space="preserve">
+    <value>[Session disconnected]</value>
+  </data>
+  <data name="SshFileTransfer" xml:space="preserve">
+    <value>File Transfer</value>
+  </data>
+  <data name="SshCurrentTargetFormat" xml:space="preserve">
+    <value>Current target: {0}</value>
+  </data>
+  <data name="SshTransferFiles" xml:space="preserve">
+    <value>Remote Files</value>
+  </data>
+  <data name="SshTransferQueue" xml:space="preserve">
+    <value>Transfer Queue</value>
+  </data>
+  <data name="SshColName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="SshColSize" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="SshColModified" xml:space="preserve">
+    <value>Modified</value>
+  </data>
+  <data name="SshUpload" xml:space="preserve">
+    <value>Upload</value>
+  </data>
+  <data name="SshDownload" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="SshDirConnecting" xml:space="preserve">
+    <value>Connecting to SFTP...</value>
+  </data>
+  <data name="SshDirLoading" xml:space="preserve">
+    <value>Loading directory...</value>
+  </data>
+  <data name="SshDirLoadFailedFormat" xml:space="preserve">
+    <value>Failed to load directory: {0}</value>
+  </data>
+  <data name="SshDirEmpty" xml:space="preserve">
+    <value>(Empty directory)</value>
+  </data>
+  <data name="SshDirUp" xml:space="preserve">
+    <value>Up one level</value>
+  </data>
+  <data name="SshDirRefresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="SshDirNoTarget" xml:space="preserve">
+    <value>Select a valid SSH session</value>
+  </data>
+  <data name="SshTransferCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="SshTransferStateCanceled" xml:space="preserve">
+    <value>Canceled</value>
+  </data>
+  <data name="SshTransferStateFailedFormat" xml:space="preserve">
+    <value>Failed: {0}</value>
+  </data>
+  <data name="SshSelectFileFirst" xml:space="preserve">
+    <value>Select a file to download first</value>
+  </data>
+  <data name="SshUploadTargetNotReady" xml:space="preserve">
+    <value>Folder is still loading, please try again shortly</value>
+  </data>
+  <data name="SshQueueEmpty" xml:space="preserve">
+    <value>No transfer tasks</value>
+  </data>
+  <data name="HostKeyTrustTitle" xml:space="preserve">
+    <value>First connection - Verify host fingerprint</value>
+  </data>
+  <data name="HostKeyMismatchTitle" xml:space="preserve">
+    <value>Warning: Server host key changed</value>
+  </data>
+  <data name="HostKeyFirstBody" xml:space="preserve">
+    <value>This is your first connection to this server. Verify its public key fingerprint. Once saved, future connections will be verified automatically and connect silently when matching.</value>
+  </data>
+  <data name="HostKeyMismatchBody" xml:space="preserve">
+    <value>The server fingerprint differs from the saved record! Possible causes: OS reinstallation, SSH service reset, this IP reassigned to another machine, or an active man-in-the-middle attack.</value>
+  </data>
+  <data name="HostKeyAddressFormat" xml:space="preserve">
+    <value>Server: {0}</value>
+  </data>
+  <data name="HostKeyAlgFormat" xml:space="preserve">
+    <value>Key algorithm: {0}</value>
+  </data>
+  <data name="HostKeyOldLabel" xml:space="preserve">
+    <value>Saved fingerprint</value>
+  </data>
+  <data name="HostKeyNewLabel" xml:space="preserve">
+    <value>Received fingerprint</value>
+  </data>
+  <data name="HostKeyFingerprintLabel" xml:space="preserve">
+    <value>Public key fingerprint (SHA256)</value>
+  </data>
+  <data name="HostKeyFirstTip" xml:space="preserve">
+    <value>If you have console access, verify with ssh-keygen -lf on the server. Auto-cancels after 5 minutes of inactivity.</value>
+  </data>
+  <data name="HostKeyMismatchTip" xml:space="preserve">
+    <value>For safety, Reject is the default. Only choose update if you confirmed the server key changed legitimately. Auto-rejects after 5 minutes.</value>
+  </data>
+  <data name="HostKeyTrustSaveBtn" xml:space="preserve">
+    <value>Trust &amp; Save</value>
+  </data>
+  <data name="HostKeyCancelBtn" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="HostKeyRejectBtn" xml:space="preserve">
+    <value>Reject</value>
+  </data>
+  <data name="HostKeyUpdateBtn" xml:space="preserve">
+    <value>Verified change - Update &amp; Connect</value>
+  </data>
+  <data name="SshHostKeyRejectedTip" xml:space="preserve">
+    <value>Connection canceled: server host key was not trusted (click Reconnect to try again)</value>
+  </data>
+  <data name="SshDropUploadHintFormat" xml:space="preserve">
+    <value>Drop to upload to: {0}</value>
+  </data>
+  <data name="SshDropNoFiles" xml:space="preserve">
+    <value>No transferable files found (the dropped folder is empty or unreadable)</value>
+  </data>
+  <data name="SshDragOutDirTip" xml:space="preserve">
+    <value>Drag files to Desktop or a local folder (to move a whole remote folder, open it and Ctrl/Shift-select files)</value>
+  </data>
+  <data name="SshDragPreparing" xml:space="preserve">
+    <value>Preparing drag files (downloading to local cache)...</value>
+  </data>
+  <data name="SshDragPreparingTitleFormat" xml:space="preserve">
+    <value>Preparing files for drag ({0})</value>
+  </data>
+  <data name="SshDragReadyTitle" xml:space="preserve">
+    <value>Files ready to drag out</value>
+  </data>
+  <data name="SshDragPreparingPctFormat" xml:space="preserve">
+    <value>Downloading to local cache... {0}%</value>
+  </data>
+  <data name="SshDragReleasedContinueFormat" xml:space="preserve">
+    <value>Released; still preparing in background... {0}%</value>
+  </data>
+  <data name="SshDragHoldToTarget" xml:space="preserve">
+    <value>⇢ Hold and drag to Desktop or a folder</value>
+  </data>
+  <data name="SshDragOpenCache" xml:space="preserve">
+    <value>Open cache folder and drag manually</value>
+  </data>
+  <data name="SshDragProbeTip" xml:space="preserve">
+    <value>Drag large files to a folder and release; download to that folder starts automatically</value>
+  </data>
+  <data name="SshOverwriteAskFormat" xml:space="preserve">
+    <value>A file named "{0}" already exists in the target folder.
+Yes: replace after download completes (cancel keeps old file)
+No: keep both with a new name
+Cancel: skip this file</value>
+  </data>
+  <data name="SshOverwriteTitle" xml:space="preserve">
+    <value>File already exists</value>
+  </data>
+  <data name="SshCtxCopy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="SshCtxCut" xml:space="preserve">
+    <value>Cut</value>
+  </data>
+  <data name="SshCtxPaste" xml:space="preserve">
+    <value>Paste</value>
+  </data>
+  <data name="SshCtxRename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  
+  <data name="SshEditSelectFileFirst" xml:space="preserve">
+    <value>Select a regular file to edit (folders cannot be edited online)</value>
+  </data>
+  <data name="SshEditLargeConfirmFormat" xml:space="preserve">
+    <value>File size is about {0} MB and may take a while to download for editing. Continue?</value>
+  </data>
+  <data name="SshEditPreparingFormat" xml:space="preserve">
+    <value>Preparing local edit file: {0}...</value>
+  </data>
+  <data name="SshEditOpenedFormat" xml:space="preserve">
+    <value>Opened with default app: {0}. Press Ctrl+S in the editor to auto-upload to server after ~2s</value>
+  </data>
+  <data name="SshEditFallbackNotepadFormat" xml:space="preserve">
+    <value>No default app associated for this file type; opened with Notepad: {0}. Auto-uploads ~2s after saving</value>
+  </data>
+  <data name="SshEditSyncedFormat" xml:space="preserve">
+    <value>Auto-synced to server: {0} ({1})</value>
+  </data>
+  <data name="SshEditSyncFailedFormat" xml:space="preserve">
+    <value>Auto-upload failed: {0} (local changes kept; right-click Edit again to retry)</value>
+  </data>
+  <data name="SshEditUnsyncedCloseFormat" xml:space="preserve">
+    <value>{0} locally edited file(s) have changes not yet synced to server. Upload before closing? (Yes: upload now; No: discard unsynced local changes; Cancel: keep editing)</value>
+  </data>
+  <data name="SshEditKeptLocalFormat" xml:space="preserve">
+    <value>Some files could not be uploaded. Your local changes have been kept in these temp folders:\n{0}</value>
+  </data>
+  <data name="SshCtxOpenWith" xml:space="preserve">
+    <value>Open With</value>
+  </data>
+  <data name="SshOpenWithCancelled" xml:space="preserve">
+    <value>Open With selection cancelled (temp file kept until window closes)</value>
+  </data>
+  <data name="SshOpenWithFallbackFormat" xml:space="preserve">
+    <value>System Open With dialog did not appear; opened with default app: {0}. Changes auto-sync ~2s after saving</value>
+  </data>
+  <data name="SshOpenWithOpenedFormat" xml:space="preserve">
+    <value>Opened via Open With: {0}. Changes auto-sync to server ~2s after saving</value>
+  </data><data name="SshCtxCopiedFormat" xml:space="preserve"><value>Copied {0} item(s). Paste in the target folder.</value></data>
+  <data name="SshCtxCutFormat" xml:space="preserve"><value>Cut {0} item(s). Paste in the target folder.</value></data>
+  <data name="SshCtxPasteProgressFormat" xml:space="preserve"><value>Pasting ({0}/{1}): {2}</value></data>
+  <data name="SshCtxPasteDoneFormat" xml:space="preserve"><value>Paste finished: {0} succeeded, {1} failed.</value></data>
+  <data name="SshCtxPasteSkippedSuffix" xml:space="preserve"><value>; skipped {0} item(s) already in target folder</value></data>
+  <data name="SshCtxRenamePrompt" xml:space="preserve"><value>Enter a new name:</value></data>
+  <data name="SshCtxRenameInvalid" xml:space="preserve"><value>Invalid name: cannot be empty, contain "/", or be "." or "..".</value></data>
+  <data name="SshCtxRenameExistsFormat" xml:space="preserve"><value>Rename failed: an item named "{0}" already exists.</value></data>
+  <data name="SshCtxRenameDoneFormat" xml:space="preserve"><value>Renamed to "{0}".</value></data>
+  <data name="SshCtxOk" xml:space="preserve"><value>OK</value></data>
+  <data name="SshCtxDeleteConfirmFormat" xml:space="preserve"><value>Permanently delete the selected {0} item(s) ({1})? Folders and all their contents will be deleted and this cannot be undone.</value></data>
+  <data name="SshCtxDeleteDoneFormat" xml:space="preserve"><value>Delete finished: {0} succeeded, {1} failed.</value></data>
+  <data name="SshCtxDownloadFolderDesc" xml:space="preserve"><value>Select the folder to save the selected files</value></data><data name="SshCtxPasteSameServerOnly" xml:space="preserve"><value>Copy and paste are only supported within the same server.</value></data>
+  
+  
 </root>

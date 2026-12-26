@@ -96,6 +96,21 @@ namespace LyRDM.Wpf
             return client;
         }
 
+        /// <summary>
+        /// 按配置卡片创建已配置好认证、指纹校验与 KeepAlive 的 SSH 客户端（尚未 Connect），用于服务器本地执行命令。
+        /// </summary>
+        public static SshClient CreateSshClient(ConfigModel.Items item)
+        {
+            string host; int port;
+            ParseAddress(item.address, out host, out port);
+            string user = (item.username ?? "").Trim();
+            var client = IsKeyAuth(item)
+                ? new SshClient(host, port, user, CreateKeyFileForItem(item))
+                : new SshClient(host, port, user, item.password ?? "");
+            AttachHostKeyValidation(client, host, port);
+            return client;
+        }
+
         public static void SafeCloseClient(BaseClient client)
         {
             if (client == null) return;

@@ -124,6 +124,37 @@ namespace LyRDM.Wpf
         public static string SshColModified => Get(nameof(SshColModified));
         public static string SshUpload => Get(nameof(SshUpload));
         public static string SshDownload => Get(nameof(SshDownload));
+        public static string SshCtxCopy => Get(nameof(SshCtxCopy));
+        public static string SshCtxCut => Get(nameof(SshCtxCut));
+        public static string SshCtxPaste => Get(nameof(SshCtxPaste));
+        public static string SshCtxRename => Get(nameof(SshCtxRename));
+        public static string SshEditSelectFileFirst => Get(nameof(SshEditSelectFileFirst));
+        public static string SshEditLargeConfirmFormat => Get(nameof(SshEditLargeConfirmFormat));
+        public static string SshEditPreparingFormat => Get(nameof(SshEditPreparingFormat));
+        public static string SshEditOpenedFormat => Get(nameof(SshEditOpenedFormat));
+        public static string SshEditFallbackNotepadFormat => Get(nameof(SshEditFallbackNotepadFormat));
+        public static string SshEditSyncedFormat => Get(nameof(SshEditSyncedFormat));
+        public static string SshEditSyncFailedFormat => Get(nameof(SshEditSyncFailedFormat));
+        public static string SshEditUnsyncedCloseFormat => Get(nameof(SshEditUnsyncedCloseFormat));
+        public static string SshEditKeptLocalFormat => Get(nameof(SshEditKeptLocalFormat));
+        public static string SshCtxOpenWith => Get(nameof(SshCtxOpenWith));
+        public static string SshCtxCopiedFormat => Get(nameof(SshCtxCopiedFormat));
+        public static string SshCtxCutFormat => Get(nameof(SshCtxCutFormat));
+        public static string SshCtxPasteProgressFormat => Get(nameof(SshCtxPasteProgressFormat));
+        public static string SshCtxPasteDoneFormat => Get(nameof(SshCtxPasteDoneFormat));
+        public static string SshCtxPasteSkippedSuffix => Get(nameof(SshCtxPasteSkippedSuffix));
+        public static string SshCtxRenamePrompt => Get(nameof(SshCtxRenamePrompt));
+        public static string SshCtxRenameInvalid => Get(nameof(SshCtxRenameInvalid));
+        public static string SshCtxRenameExistsFormat => Get(nameof(SshCtxRenameExistsFormat));
+        public static string SshCtxRenameDoneFormat => Get(nameof(SshCtxRenameDoneFormat));
+        public static string SshCtxOk => Get(nameof(SshCtxOk));
+        public static string SshCtxDeleteConfirmFormat => Get(nameof(SshCtxDeleteConfirmFormat));
+        public static string SshCtxDeleteDoneFormat => Get(nameof(SshCtxDeleteDoneFormat));
+        public static string SshCtxDownloadFolderDesc => Get(nameof(SshCtxDownloadFolderDesc));
+        public static string SshCtxPasteSameServerOnly => Get(nameof(SshCtxPasteSameServerOnly));
+        public static string SshOpenWithCancelled => Get(nameof(SshOpenWithCancelled));
+        public static string SshOpenWithFallbackFormat => Get(nameof(SshOpenWithFallbackFormat));
+        public static string SshOpenWithOpenedFormat => Get(nameof(SshOpenWithOpenedFormat));
         public static string SshDirConnecting => Get(nameof(SshDirConnecting));
         public static string SshDirLoading => Get(nameof(SshDirLoading));
         public static string SshDirLoadFailedFormat => Get(nameof(SshDirLoadFailedFormat));
@@ -166,5 +197,6 @@ namespace LyRDM.Wpf
         public static string SshDragProbeTip => Get(nameof(SshDragProbeTip));
         public static string SshOverwriteAskFormat => Get(nameof(SshOverwriteAskFormat));
         public static string SshOverwriteTitle => Get(nameof(SshOverwriteTitle));
+        // 在线编辑（本地编辑器 + 保存自动回传）
     }
 }

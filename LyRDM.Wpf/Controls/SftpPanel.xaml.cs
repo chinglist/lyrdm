@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
+using System.Security.Cryptography;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -115,36 +117,12 @@ namespace LyRDM.Wpf
         private Point _dragStartPoint;                  // 左键按下时的坐标，用来判断移动距离是否超过系统拖拽阈值
         private SftpFileEntry _dragEntry;               // 左键当前按住的那一行数据（未拖出前有效，松手后清空）
         private bool _preserveSelectionOnMouseUp;       // 已多选时按住其中一项拖动：按下阶段暂不塌缩选择集，若只点击未拖走则在松手时恢复单选
-        private DragOutSession _activeDragOut;          // 当前唯一的预下载会话（仅 <=50MB 文件按下即启动；为 null 时列表可发起新预下载）
-        private bool _probeDragRunning;                 // 是否正在进行“>50MB 大文件 1KB 探针拖拽”防重入标记（同一时刻只允许一次）
-
-        // 大文件阈值：严格大于 50MB（50×1024×1024 字节）时不做缓存预下载，改用 1KB 嗅探文件定位落点后直接下到目标目录
-        private const long ProbeThresholdBytes = 50L * 1024 * 1024;
+        private bool _probeDragRunning;                 // 是否正在进行“1KB 探针拖拽”防重入标记（所有大小文件统一走探针拖拽，同一时刻只允许一次）
 
         [StructLayout(LayoutKind.Sequential)]
         private struct WinPoint { public int X; public int Y; }
         [DllImport("user32.dll")]
         private static extern bool GetCursorPos(out WinPoint lpPoint);
-
-        /// <summary>
-        /// 一次“预下载到本地缓存”的会话状态（同时最多只有 1 个）：
-        /// 按下左键即启动（方案A），松手分两种情况——普通单击直接取消清缓存；拖过阈值后松手则转后台继续下载（方案B），
-        /// 下完后若仍按住左键直接 DoDragDrop，否则在悬浮卡片上等用户从“拖拽把手”再次发起（本地缓存，秒开拖拽）。
-        /// </summary>
-        private sealed class DragOutSession
-        {
-            public ConfigModel.Items Target;
-            public string RemoteDir;
-            public List<SftpFileEntry> Files;
-            public string TempDir;
-            public CancellationTokenSource Cts = new CancellationTokenSource();
-            public bool GestureActive;                  // 当前是否处于“左键按住”的手势中（松手即置 false）
-            public bool DragInitiated;                  // 是否已移动超过系统拖拽阈值（区分“普通单击”与“真想拖走”）
-            public bool Completed;                      // 全部文件已完整写入本地缓存
-            public List<string> LocalPaths = new List<string>(); // 缓存文件本地绝对路径列表
-            public long TotalBytes;                     // 本批文件总字节数（用于计算整体百分比）
-            public int LastPercent;                     // 最近一次已汇报的进度百分比（0~99，完成时 100）
-        }
 
         public SftpPanel()
         {
@@ -170,7 +148,6 @@ namespace LyRDM.Wpf
             if (!sameId)
             {
                 _loadVersion++; // 作废尚未完成的旧目标加载结果
-                CancelActiveDragOut(); // 切换远端会话时取消旧会话的缓存预下载，防止串服务器拖出
                 _targetItem = item;
                 _currentPath = null;
                 PathBox.Text = "";
@@ -208,12 +185,15 @@ namespace LyRDM.Wpf
             });
         }
 
-        public void DisposePanel()
+        public bool DisposePanel()
         {
-            if (_isClosing) return;
+            if (_isClosing) return true;
+
+            // 关闭前先处理“本地已改但未回传”的编辑会话：用户点取消则返回 false，由调用方取消窗口关闭
+            if (!FlushAndCleanupRemoteEditsBeforeClose()) return false;
+
             _isClosing = true;
             _loadVersion++;
-            CancelActiveDragOut();
             foreach (var t in _transferTasks.ToList()) t.Cancel();
 
             _ = Task.Run(async () =>
@@ -226,6 +206,7 @@ namespace LyRDM.Wpf
                 }
                 catch { }
             });
+            return true;
         }
 
         private void CloseBtn_Click(object sender, RoutedEventArgs e)
@@ -745,6 +726,1103 @@ namespace LyRDM.Wpf
             }
         }
 
+
+        // 右键先选中鼠标下方的行（若该行已在多选内则保留原多选集合，方便按多选批量复制/剪切/下载/删除）；
+        // 点在空白处则取消选中：此时复制/剪切/重命名/下载/删除点击后给提示，而“粘贴/刷新”作用于当前目录。
+        private void FileListBox_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            var entry = GetEntryAtPoint(e.GetPosition(FileListBox));
+            if (entry == null)
+            {
+                FileListBox.UnselectAll();
+            }
+            else if (!FileListBox.SelectedItems.Contains(entry))
+            {
+                FileListBox.SelectedItem = entry;
+            }
+        }
+
+        // ==================== 右键菜单：复制 / 剪切 / 粘贴 / 重命名 / 下载 / 刷新 / 删除 ====================
+        // 剪贴板约定：
+        //  1) 剪贴板是面板内的“内存剪贴板”（不污染 Windows 系统剪贴板），每项记录远端完整路径与是否目录，并记下源服务器配置。
+        //     【仅限同一台服务器内复制粘贴】：若切到别的服务器点粘贴，直接提示并保留剪贴板内容，不做跨服务器搬运。
+        //  2) 粘贴目标为当前面板正在浏览的目录 _currentPath，全程文件内容不经过本机网络下载/上传：
+        //     - 剪切：SFTP RenameFile 服务器端纯元数据改名/移动（0 文件数据传输）；同名冲突记失败并保留剪贴板，来源=目标目录则跳过；
+        //     - 复制：通过 SSH 连接在服务器本机执行 cp -a（归档复制：递归子目录 + 保留权限/属主/时间戳），同名在 shell 内自动加“ (1)”避让；
+        //       复制后剪贴板保留可反复粘贴。剪切只把移动成功的项从剪贴板移除。
+        //  3) 后台任务都在 Task.Run 同步执行、使用独立连接（不与目录浏览共享连接），不抛 OperationCanceledException；结束统一刷新目录。
+
+        private sealed class RemoteClipboardItem
+        {
+            public string FullPath;
+            public string Name;
+            public bool IsDirectory;
+        }
+
+        private sealed class ContextOpResult
+        {
+            public int Ok;
+            public int Fail;
+            public int Skipped;
+            public string LastError;
+            public readonly List<RemoteClipboardItem> RemainingCut = new List<RemoteClipboardItem>();
+        }
+
+        private readonly List<RemoteClipboardItem> _remoteClipboard = new List<RemoteClipboardItem>();
+        private bool _remoteClipboardIsCut;
+        private ConfigModel.Items _remoteClipboardOwner;
+        private int _remoteClipboardVersion; // 粘贴后台执行期间用户又复制/剪切了新内容时，回来不乱清用户的新剪贴板
+
+        private void ContextMenu_Opened(object sender, RoutedEventArgs e)
+        {
+            // 剪贴板为空时把“粘贴”置灰（不依赖 ContextMenu 名称作用域里的 x:Name，用 Tag 稳定查找）
+            var cm = sender as ContextMenu;
+            if (cm == null) return;
+            foreach (var mi in cm.Items.OfType<MenuItem>())
+            {
+                if (Equals(mi.Tag, "Paste")) mi.IsEnabled = _remoteClipboard.Count > 0;
+            }
+        }
+
+        // 收集本次右键针对的有效项：排除“..”上级项；复制/剪切/重命名/删除传 includeDirs=true，下载传 false 只拿普通文件
+        private List<SftpFileEntry> GetSelectedContextEntries(bool includeDirs)
+        {
+            var list = new List<SftpFileEntry>();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var obj in FileListBox.SelectedItems)
+            {
+                var e = obj as SftpFileEntry;
+                if (e == null || e.IsParent || (!includeDirs && e.IsDirectory)) continue;
+                if (seen.Add(e.Name)) list.Add(e);
+            }
+            if (list.Count == 0 && FileListBox.SelectedItem is SftpFileEntry single && !single.IsParent && (includeDirs || !single.IsDirectory))
+                list.Add(single);
+            return list;
+        }
+
+        private void CopyRemoteMenuItem_Click(object sender, RoutedEventArgs e) { SetRemoteClipboard(false); }
+        private void CutRemoteMenuItem_Click(object sender, RoutedEventArgs e) { SetRemoteClipboard(true); }
+
+        private void SetRemoteClipboard(bool isCut)
+        {
+            if (_targetItem == null || string.IsNullOrWhiteSpace(_currentPath))
+            {
+                SetStatus(Strings.SshUploadTargetNotReady, true);
+                return;
+            }
+            var entries = GetSelectedContextEntries(true);
+            if (entries.Count == 0)
+            {
+                SetStatus(Strings.SshSelectFileFirst, true);
+                return;
+            }
+
+            _remoteClipboard.Clear();
+            foreach (var entry in entries)
+            {
+                _remoteClipboard.Add(new RemoteClipboardItem
+                {
+                    Name = entry.Name,
+                    FullPath = CombinePath(_currentPath, entry.Name),
+                    IsDirectory = entry.IsDirectory
+                });
+            }
+            _remoteClipboardIsCut = isCut;
+            _remoteClipboardOwner = _targetItem;
+            _remoteClipboardVersion++;
+            SetStatus(string.Format(isCut ? Strings.SshCtxCutFormat : Strings.SshCtxCopiedFormat, _remoteClipboard.Count), false);
+        }
+
+        private async void PasteRemoteMenuItem_Click(object sender, RoutedEventArgs e)
+        {
+            if (_targetItem == null || string.IsNullOrWhiteSpace(_currentPath))
+            {
+                SetStatus(Strings.SshUploadTargetNotReady, true);
+                return;
+            }
+            if (_remoteClipboard.Count == 0) return;
+
+            // 严格限定同一台服务器内复制粘贴：切到别的服务器时不执行、不清剪贴板
+            if (_remoteClipboardOwner == null || _remoteClipboardOwner.id != _targetItem.id)
+            {
+                SetStatus(Strings.SshCtxPasteSameServerOnly, true);
+                return;
+            }
+
+            // UI 线程先拍快照：后台执行时用户可以继续浏览或复制别的东西
+            var items = new List<RemoteClipboardItem>(_remoteClipboard);
+            bool isCut = _remoteClipboardIsCut;
+            var owner = _remoteClipboardOwner;
+            int clipboardVersion = _remoteClipboardVersion;
+            string targetDir = _currentPath;
+            var targetItem = _targetItem;
+
+            SetStatus(string.Format(Strings.SshCtxPasteProgressFormat, 0, items.Count, ""), false);
+            ContextOpResult res = await Task.Run(() => PasteRemoteCore(items, isCut, owner, targetDir, targetItem));
+
+            // 剪切只有在本批结束后且用户中途没有放入新内容时，才把“移动成功的项”从剪贴板移除
+            if (isCut && _remoteClipboardVersion == clipboardVersion)
+            {
+                _remoteClipboard.Clear();
+                _remoteClipboard.AddRange(res.RemainingCut);
+                _remoteClipboardVersion++;
+            }
+
+            await RefreshAfterContextOpAsync(targetItem);
+            if (_isClosing) return;
+            string msg = string.Format(Strings.SshCtxPasteDoneFormat, res.Ok, res.Fail);
+            if (res.Skipped > 0) msg += string.Format(Strings.SshCtxPasteSkippedSuffix, res.Skipped);
+            if (res.Fail > 0 && !string.IsNullOrWhiteSpace(res.LastError)) msg += "  ·  " + res.LastError;
+            SetStatus(msg, res.Fail > 0);
+        }
+
+        // 后台同步执行粘贴（只在 Task.Run 中调用，内部不抛取消异常；仅限同服务器，文件内容不过网络）
+        private ContextOpResult PasteRemoteCore(List<RemoteClipboardItem> items, bool isCut, ConfigModel.Items owner,
+                                                string targetDir, ConfigModel.Items targetItem)
+        {
+            var res = new ContextOpResult();
+            bool sameServer = owner != null && targetItem != null && owner.id == targetItem.id;
+            if (!sameServer)
+            {
+                res.Fail = items.Count;
+                res.LastError = Strings.SshCtxPasteSameServerOnly;
+                if (isCut) res.RemainingCut.AddRange(items);
+                return res;
+            }
+
+            SftpClient sftp = null;
+            SshClient ssh = null;
+            try
+            {
+                if (isCut)
+                {
+                    // 剪切只需要 SFTP 元数据操作 RenameFile（不传输文件内容）
+                    sftp = CreateStandaloneSftpClient(owner);
+                    sftp.Connect();
+                }
+                else
+                {
+                    // 复制走 SSH 执行通道在服务器本机跑 cp -a，不开 SFTP 文件流，文件数据完全不经过网络
+                    ssh = SshClientFactory.CreateSshClient(owner);
+                    ssh.Connect();
+                }
+
+                for (int i = 0; i < items.Count; i++)
+                {
+                    var item = items[i];
+                    string capturedName = item.Name;
+                    int doneIdx = i;
+                    Dispatcher.BeginInvoke(new Action(delegate
+                    {
+                        if (!_isClosing) SetStatus(string.Format(Strings.SshCtxPasteProgressFormat, doneIdx + 1, items.Count, capturedName), false);
+                    }));
+
+                    try
+                    {
+                        string dstPath = CombinePath(targetDir, item.Name);
+                        if (isCut)
+                        {
+                            // 剪切来源本来就是目标目录：无需移动，直接算已处理（稍后从剪贴板移除）
+                            if (string.Equals(GetParentPath(item.FullPath), targetDir, StringComparison.Ordinal))
+                            {
+                                res.Skipped++;
+                                continue;
+                            }
+                            // 剪切绝不悄悄改名或覆盖别人的同名文件：冲突记失败并留在剪贴板
+                            if (sftp.Exists(dstPath))
+                                throw new IOException(string.Format(Strings.SshCtxRenameExistsFormat, item.Name));
+
+                            sftp.RenameFile(item.FullPath, dstPath);
+                        }
+                        else
+                        {
+                            CopyOnServerViaCp(ssh, targetDir, item.FullPath, item.Name, item.IsDirectory);
+                        }
+                        res.Ok++;
+                    }
+                    catch (Exception ex)
+                    {
+                        res.Fail++;
+                        res.LastError = ex.Message;
+                        if (isCut) res.RemainingCut.Add(item); // 剪切失败的项保留在剪贴板供重试
+                    }
+                }
+            }
+            finally
+            {
+                SafeCloseStandaloneClient(sftp);
+                SshClientFactory.SafeCloseClient(ssh);
+            }
+            return res;
+        }
+
+        // 在服务器本机执行 cp -a 复制文件或文件夹（支持递归、保留权限/属主/时间戳），目标同名在 shell 内自动加“ (1)”避让；
+        // 所有外部拼进 shell 的字符串一律 ShellQuote 单引号转义，文件名含空格、$、引号等也不会注入或截断命令。
+        private static void CopyOnServerViaCp(SshClient ssh, string targetDir, string srcFullPath, string name, bool isDir)
+        {
+            string baseName = name, ext = "";
+            if (!isDir)
+            {
+                string candidateExt = Path.GetExtension(name) ?? "";
+                // 避免“.bashrc”被 Path.GetExtension 当成纯扩展名导致主名为空
+                if (!string.IsNullOrEmpty(candidateExt) && candidateExt.Length < name.Length)
+                {
+                    ext = candidateExt;
+                    baseName = name.Substring(0, name.Length - ext.Length);
+                }
+            }
+
+            string script =
+                "d=" + ShellQuote(targetDir) +
+                "; b=" + ShellQuote(baseName) +
+                "; e=" + ShellQuote(ext) +
+                "; i=1; p=\"$d/$b$e\"" +
+                "; while [ -e \"$p\" ]; do p=\"$d/$b ($i)$e\"; i=$((i+1)); done" +
+                "; cp -a -- " + ShellQuote(srcFullPath) + " \"$p\"";
+
+            using (var cmd = ssh.CreateCommand(script))
+            {
+                cmd.CommandTimeout = TimeSpan.FromMinutes(10);
+                string output = cmd.Execute();
+                int exitCode = Convert.ToInt32(cmd.ExitStatus);
+                if (exitCode != 0)
+                    throw new IOException(string.IsNullOrWhiteSpace(cmd.Error) ? output : cmd.Error.Trim());
+            }
+        }
+
+        // POSIX shell 单引号安全引用：内部单引号替换为 '\''（闭引号 + 转义单引号 + 重开引号）
+        private static string ShellQuote(string s)
+        {
+            return "'" + (s ?? "").Replace("'", "'\\''") + "'";
+        }
+        // 删除远端路径的统一底层（文件 DeleteFile，目录递归清空后 DeleteDirectory）
+        private static void DeleteAnyRemote(SftpClient sftp, string fullPath, bool isDir)
+        {
+            if (isDir)
+            {
+                foreach (var child in sftp.ListDirectory(fullPath))
+                {
+                    if (child == null || child.Name == "." || child.Name == "..") continue;
+                    DeleteAnyRemote(sftp, CombinePath(fullPath, child.Name), child.IsDirectory);
+                }
+                sftp.DeleteDirectory(fullPath);
+            }
+            else
+            {
+                sftp.DeleteFile(fullPath);
+            }
+        }
+
+        private async void RenameRemoteMenuItem_Click(object sender, RoutedEventArgs e)
+        {
+            if (_targetItem == null || string.IsNullOrWhiteSpace(_currentPath))
+            {
+                SetStatus(Strings.SshUploadTargetNotReady, true);
+                return;
+            }
+            var entry = GetSelectedContextEntries(true).FirstOrDefault();
+            if (entry == null)
+            {
+                SetStatus(Strings.SshSelectFileFirst, true);
+                return;
+            }
+
+            string newName = ShowRenameInputDialog(entry.Name);
+            if (string.IsNullOrEmpty(newName) || newName == entry.Name) return;
+
+            string srcDir = _currentPath;
+            string srcPath = CombinePath(srcDir, entry.Name);
+            string dstPath = CombinePath(srcDir, newName);
+            var item = _targetItem;
+
+            // 返回 null 表示成功，非 null 为失败原因（"EXISTS:" 前缀代表目标已存在同名项，用于拼友好提示）
+            string error = await Task.Run(() =>
+            {
+                SftpClient sftp = null;
+                try
+                {
+                    sftp = CreateStandaloneSftpClient(item);
+                    sftp.Connect();
+                    if (sftp.Exists(dstPath)) return "EXISTS:" + newName;
+                    sftp.RenameFile(srcPath, dstPath);
+                    return (string)null;
+                }
+                catch (Exception ex) { return ex.Message; }
+                finally { SafeCloseStandaloneClient(sftp); }
+            });
+
+            await RefreshAfterContextOpAsync(item);
+            if (_isClosing) return;
+            if (error == null) SetStatus(string.Format(Strings.SshCtxRenameDoneFormat, newName), false);
+            else if (error.StartsWith("EXISTS:", StringComparison.Ordinal)) SetStatus(string.Format(Strings.SshCtxRenameExistsFormat, newName), true);
+            else SetStatus(error, true);
+        }
+
+        // 轻量原生样式重命名输入框（仅输入文本，不碰服务器）：确定前先在弹窗内校验名称合法性
+        private string ShowRenameInputDialog(string initialName)
+        {
+            var win = new Window
+            {
+                Title = Strings.SshCtxRename,
+                Width = 420,
+                SizeToContent = SizeToContent.Height,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                ResizeMode = ResizeMode.NoResize,
+                Background = Brushes.White,
+                FontFamily = new FontFamily("Microsoft YaHei UI"),
+                ShowInTaskbar = false
+            };
+            var ownerWin = Window.GetWindow(this);
+            if (ownerWin != null) win.Owner = ownerWin;
+
+            var root = new StackPanel { Margin = new Thickness(20, 18, 20, 18) };
+            root.Children.Add(new TextBlock { Text = Strings.SshCtxRenamePrompt, FontSize = 13, Foreground = new SolidColorBrush(Color.FromRgb(0x33, 0x41, 0x55)), Margin = new Thickness(0, 0, 0, 8) });
+            var tb = new TextBox
+            {
+                Text = initialName,
+                Height = 34,
+                Padding = new Thickness(8, 5, 8, 5),
+                FontSize = 13,
+                BorderBrush = new SolidColorBrush(Color.FromRgb(0xCB, 0xD5, 0xE1)),
+                VerticalContentAlignment = VerticalAlignment.Center
+            };
+            root.Children.Add(tb);
+
+            var btnRow = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 16, 0, 0) };
+            var okBtn = new Button { Content = Strings.SshCtxOk, Width = 88, Height = 32 };
+            var cancelBtn = new Button { Content = Strings.Cancel, Width = 88, Height = 32, Margin = new Thickness(10, 0, 0, 0), IsCancel = true };
+            var okStyle = Application.Current != null ? Application.Current.TryFindResource("PrimaryButton") as Style : null;
+            var cancelStyle = Application.Current != null ? Application.Current.TryFindResource("GhostButton") as Style : null;
+            if (okStyle != null) okBtn.Style = okStyle;
+            if (cancelStyle != null) cancelBtn.Style = cancelStyle;
+
+            string result = null;
+            okBtn.Click += delegate
+            {
+                string candidate = (tb.Text ?? "").Trim();
+                if (string.IsNullOrEmpty(candidate) || candidate == "." || candidate == ".." || candidate.IndexOf('/') >= 0)
+                {
+                    MessageBox.Show(win, Strings.SshCtxRenameInvalid, Strings.SshCtxRename, MessageBoxButton.OK, MessageBoxImage.Warning);
+                    tb.Focus();
+                    return;
+                }
+                result = candidate;
+                win.DialogResult = true;
+                win.Close();
+            };
+            btnRow.Children.Add(okBtn);
+            btnRow.Children.Add(cancelBtn);
+            root.Children.Add(btnRow);
+            win.Content = root;
+            win.Loaded += delegate
+            {
+                tb.Focus();
+                // 文件默认选中扩展名之前的主文件名部分，改起来顺手；文件夹/点文件全选
+                int dot = initialName.LastIndexOf('.');
+                if (dot > 0) tb.Select(0, dot); else tb.SelectAll();
+            };
+            return win.ShowDialog() == true ? result : null;
+        }
+
+        private void DownloadSelectedMenuItem_Click(object sender, RoutedEventArgs e)
+        {
+            FilesRadio.IsChecked = true;
+            if (_targetItem == null || string.IsNullOrWhiteSpace(_currentPath)) return;
+            var files = GetSelectedContextEntries(false);
+            if (files.Count == 0)
+            {
+                SetStatus(Strings.SshSelectFileFirst, true);
+                return;
+            }
+
+            // 单文件：与底部“下载”按钮一致，弹另存为对话框
+            if (files.Count == 1)
+            {
+                var saveDlg = new Microsoft.Win32.SaveFileDialog { FileName = files[0].Name };
+                if (saveDlg.ShowDialog(Window.GetWindow(this)) != true) return;
+                var singleTask = StartDownloadTask(files[0].Name, CombinePath(_currentPath, files[0].Name), saveDlg.FileName, _targetItem);
+                if (singleTask != null) QueueRadio.IsChecked = true;
+                return;
+            }
+
+            // 多文件：选一个本地目标文件夹批量入队，本地已有同名文件自动加 (1) 防误覆盖
+            using (var folderDlg = new System.Windows.Forms.FolderBrowserDialog { Description = Strings.SshCtxDownloadFolderDesc, ShowNewFolderButton = true })
+            {
+                if (folderDlg.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
+                string dir = folderDlg.SelectedPath;
+                int started = 0;
+                foreach (var f in files)
+                {
+                    string localPath = MakeUniqueLocalFilePath(dir, f.Name);
+                    if (StartDownloadTask(f.Name, CombinePath(_currentPath, f.Name), localPath, _targetItem) != null) started++;
+                }
+                if (started > 0) QueueRadio.IsChecked = true;
+            }
+        }
+
+        private static string MakeUniqueLocalFilePath(string dir, string name)
+        {
+            string ext = Path.GetExtension(name) ?? "";
+            string baseName = ext.Length > 0 && ext.Length < name.Length ? name.Substring(0, name.Length - ext.Length) : name;
+            string realExt = ext.Length > 0 && ext.Length < name.Length ? ext : "";
+            for (int i = 0; i < 10000; i++)
+            {
+                string candidate = i == 0 ? name : (baseName + " (" + i + ")" + realExt);
+                string full = Path.Combine(dir, candidate);
+                if (!File.Exists(full)) return full;
+            }
+            return Path.Combine(dir, baseName + "_" + Guid.NewGuid().ToString("N").Substring(0, 8) + realExt);
+        }
+
+        private void RefreshRemoteMenuItem_Click(object sender, RoutedEventArgs e)
+        {
+            RefreshBtn_Click(sender, e); // 直接复用右上角刷新按钮逻辑
+        }
+
+        private async void DeleteRemoteMenuItem_Click(object sender, RoutedEventArgs e)
+        {
+            if (_targetItem == null || string.IsNullOrWhiteSpace(_currentPath)) return;
+            var entries = GetSelectedContextEntries(true);
+            if (entries.Count == 0)
+            {
+                SetStatus(Strings.SshSelectFileFirst, true);
+                return;
+            }
+
+            // 二次确认：明确列出前几个名字并警告文件夹内容不可恢复
+            string preview = string.Join("、", entries.Take(5).Select(x => x.Name)) + (entries.Count > 5 ? "…" : "");
+            string confirmText = string.Format(Strings.SshCtxDeleteConfirmFormat, entries.Count, preview);
+            if (MessageBox.Show(Window.GetWindow(this), confirmText, Strings.Delete, MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                return;
+
+            var item = _targetItem;
+            string srcDir = _currentPath;
+            // 同时把绝对路径与“是否为目录”快照传给后台（值是目录布尔值，键是远端绝对路径）
+            var targets = entries.Select(x => new KeyValuePair<string, bool>(CombinePath(srcDir, x.Name), x.IsDirectory)).ToList();
+
+            ContextOpResult res = await Task.Run(() =>
+            {
+                var r = new ContextOpResult();
+                SftpClient sftp = null;
+                try
+                {
+                    sftp = CreateStandaloneSftpClient(item);
+                    sftp.Connect();
+                    foreach (var kv in targets)
+                    {
+                        string path = kv.Key;
+                        // 安全兜底：绝不删除根目录、当前目录本身或指向 . / .. 的路径
+                        if (string.IsNullOrWhiteSpace(path) || path == "/" || path == srcDir || path.EndsWith("/.", StringComparison.Ordinal) || path.EndsWith("/..", StringComparison.Ordinal))
+                        {
+                            r.Fail++;
+                            continue;
+                        }
+                        try
+                        {
+                            DeleteAnyRemote(sftp, path, kv.Value);
+                            r.Ok++;
+                        }
+                        catch (Exception ex) { r.Fail++; r.LastError = ex.Message; }
+                    }
+                }
+                catch (Exception ex) { r.Fail += targets.Count; r.LastError = ex.Message; }
+                finally { SafeCloseStandaloneClient(sftp); }
+                return r;
+            });
+
+            await RefreshAfterContextOpAsync(item);
+            if (_isClosing) return;
+            string msg = string.Format(Strings.SshCtxDeleteDoneFormat, res.Ok, res.Fail);
+            if (res.Fail > 0 && !string.IsNullOrWhiteSpace(res.LastError)) msg += "  ·  " + res.LastError;
+            SetStatus(msg, res.Fail > 0);
+        }
+
+        // 操作完成后刷新面板“当前所在目录”（若用户中途切到别的标签则不刷新旧服务器，只保留结果提示）
+        private async Task RefreshAfterContextOpAsync(ConfigModel.Items item)
+        {
+            if (_isClosing || _targetItem == null || item == null || _targetItem.id != item.id) return;
+            string dir = _currentPath;
+            if (string.IsNullOrWhiteSpace(dir)) return;
+            await RunLoadAsync(item, dir, false, false);
+        }
+
+        // ==================== 右键“编辑”在线编辑 ====================
+        // 流程：下载到本地临时目录 → 系统默认编辑器打开（无关联默认程序则退回记事本）
+        // → 编辑器 Ctrl+S 保存 → 本地监听 + 2 秒防抖 + 哈希去重 → SFTP 截断覆盖写回服务器（保留原权限/属主）。
+
+        private sealed class RemoteEditSession
+        {
+            public string RemotePath;
+            public string RemoteName;
+            public ConfigModel.Items Target; // 会话自带目标配置：切换终端标签后仍能正常回传本文件
+            public string LocalDir;
+            public string LocalFile;
+            public string LastSyncedHash;
+            public bool Ready;
+            public volatile bool Closed;             // 面板已关闭清理：不再接受任何自动回传
+            public volatile bool SuppressAutoSync;   // 关闭确认框手动补传期间：临时压住后台定时自动回传
+            public int Syncing;                      // Interlocked 单飞标记：同一文件同一时刻只允许一趟上传
+            public int DirtyPending;                 // Interlocked 脏标记：上传期间用户又保存了，完成后接着补传最新版
+            public System.Threading.Timer DebounceTimer;
+            public FileSystemWatcher Watcher;
+        }
+
+        private readonly Dictionary<string, RemoteEditSession> _activeEdits = new Dictionary<string, RemoteEditSession>();
+        private readonly object _editSyncGate = new object();
+        private const int EditDebounceMs = 2000;            // 保存后安静 2 秒再回传，避开编辑器连续触发/原子替换写一半
+        private const long EditLargeConfirmBytes = 20L * 1024 * 1024;
+
+        private void EditRemoteMenuItem_Click(object sender, RoutedEventArgs e)
+        {
+            BeginEditRemoteEntry(FileListBox.SelectedItem as SftpFileEntry, false);
+        }
+
+        private void OpenWithRemoteMenuItem_Click(object sender, RoutedEventArgs e)
+        {
+            BeginEditRemoteEntry(FileListBox.SelectedItem as SftpFileEntry, true);
+        }
+
+        private async void BeginEditRemoteEntry(SftpFileEntry entry, bool openWithPicker)
+        {
+            if (entry == null || entry.IsDirectory || entry.IsParent)
+            {
+                SetStatus(Strings.SshEditSelectFileFirst, true);
+                return;
+            }
+            if (_targetItem == null || string.IsNullOrWhiteSpace(_currentPath))
+            {
+                SetStatus(Strings.SshUploadTargetNotReady, true);
+                return;
+            }
+
+            if (entry.Length > EditLargeConfirmBytes)
+            {
+                double mb = entry.Length / 1048576.0;
+                if (MessageBox.Show(Window.GetWindow(this), string.Format(Strings.SshEditLargeConfirmFormat, mb.ToString("F1")),
+                    Strings.Tip, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            }
+
+            string remotePath = CombinePath(_currentPath, entry.Name);
+            RemoteEditSession existing = null;
+            lock (_editSyncGate) _activeEdits.TryGetValue(remotePath, out existing);
+
+            if (existing != null && existing.Ready && File.Exists(existing.LocalFile))
+            {
+                // 关键保护：已在本机编辑过的文件绝不重新下载覆盖本地未同步修改！
+                // 先手动补传一次本地最新内容，再按入口类型唤起。
+                SetStatus(string.Format(Strings.SshEditPreparingFormat, entry.Name), false);
+                await TrySyncSessionAsync(existing, true, false);
+                if (openWithPicker) await OpenSessionWithOpenWithDialogAsync(existing, true);
+                else OpenSessionInLocalEditor(existing, false);
+                return;
+            }
+            if (existing != null)
+            {
+                SetStatus(string.Format(Strings.SshEditPreparingFormat, entry.Name), false);
+                return; // 首次下载尚未完成，忽略重复点击
+            }
+
+            var sess = new RemoteEditSession
+            {
+                RemotePath = remotePath,
+                RemoteName = entry.Name,
+                Target = _targetItem,
+                LocalDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "LyRDM", "RemoteEdit", Guid.NewGuid().ToString("N").Substring(0, 12)),
+                Ready = false
+            };
+            lock (_editSyncGate) _activeEdits[remotePath] = sess;
+            SetStatus(string.Format(Strings.SshEditPreparingFormat, entry.Name), false);
+
+            try
+            {
+                byte[] bytes = await Task.Run(() =>
+                {
+                    SftpClient sftp = null;
+                    try
+                    {
+                        sftp = CreateStandaloneSftpClient(sess.Target);
+                        sftp.Connect();
+                        using (var src = sftp.OpenRead(sess.RemotePath))
+                        using (var ms = new MemoryStream())
+                        {
+                            src.CopyTo(ms, 64 * 1024);
+                            return ms.ToArray();
+                        }
+                    }
+                    finally { SafeCloseStandaloneClient(sftp); }
+                });
+
+                sess.LocalFile = Path.Combine(sess.LocalDir, SanitizeLocalFileName(sess.RemoteName));
+                await Task.Run(() =>
+                {
+                    Directory.CreateDirectory(sess.LocalDir);
+                    string part = sess.LocalFile + ".dl";
+                    File.WriteAllBytes(part, bytes); // 先写 .dl 再改名，避免后续监听器/编辑器读到半截文件
+                    if (File.Exists(sess.LocalFile)) File.Delete(sess.LocalFile);
+                    File.Move(part, sess.LocalFile);
+                });
+
+                sess.LastSyncedHash = ComputeSha256Hex(bytes);
+                sess.Ready = true;
+                StartEditFileWatcher(sess);
+                if (openWithPicker) await OpenSessionWithOpenWithDialogAsync(sess, true);
+                else OpenSessionInLocalEditor(sess, true);
+            }
+            catch (Exception ex)
+            {
+                StopEditSession(sess, true);
+                SetStatus(ex.Message, true);
+            }
+        }
+
+        private void OpenSessionInLocalEditor(RemoteEditSession sess, bool showOpenedTip)
+        {
+            bool usedFallback = false;
+            try
+            {
+                // 默认按系统文件关联打开（“用默认编辑器编辑”）
+                Process.Start(new ProcessStartInfo(sess.LocalFile) { UseShellExecute = true });
+            }
+            catch
+            {
+                // 服务器上很多 .conf/.service/无扩展名文件本机没有默认关联：退回 Windows 自带记事本兜底
+                try
+                {
+                    Process.Start(new ProcessStartInfo("notepad.exe", "\"" + sess.LocalFile + "\"") { UseShellExecute = true });
+                    usedFallback = true;
+                }
+                catch (Exception ex)
+                {
+                    SetStatus(ex.Message, true);
+                    return;
+                }
+            }
+            if (showOpenedTip || usedFallback)
+            {
+                string fmt = usedFallback ? Strings.SshEditFallbackNotepadFormat : Strings.SshEditOpenedFormat;
+                SetStatus(string.Format(fmt, sess.RemoteName), false);
+            }
+        }
+
+        // ======================= 打开方式（复用上面的下载/会话/2秒回传主链路） =======================
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        private struct NativeOpenAsInfo
+        {
+            public string pcszFile;
+            public string pcszClass;
+            public uint dwFlags; // OAIF_EXEC = 0x4：用户选定后立即用所选程序打开该文件
+        }
+
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+        private static extern int SHOpenWithDialog(IntPtr hwndParent, ref NativeOpenAsInfo pinfo);
+
+        [DllImport("user32.dll", EntryPoint = "EnumWindows")]
+        private static extern bool OwEnumWindows(OwEnumProc lpEnumFunc, IntPtr lParam);
+        private delegate bool OwEnumProc(IntPtr hWnd, IntPtr lParam);
+
+        [DllImport("user32.dll", EntryPoint = "IsWindowVisible")]
+        private static extern bool OwIsWindowVisible(IntPtr hWnd);
+
+        private const uint OpenWithExecFlag = 0x0004; // OAIF_EXEC
+        private const int HrCancelled = unchecked((int)0x800704C7); // ERROR_CANCELLED：用户在系统弹窗里点了取消/关闭
+
+        /// <summary>
+        /// 复用 RemoteEditSession（此时文件已下载到临时目录且 FileSystemWatcher 已挂好），
+        /// 调用 Windows 原生 SHOpenWithDialog 弹“打开方式”。若用户取消则不动；
+        /// 若系统未弹出选择窗口（部分 Win11 商店版默认关联下会静默返回 S_OK），兜底用默认程序打开。
+        /// </summary>
+        private async Task OpenSessionWithOpenWithDialogAsync(RemoteEditSession sess, bool showStatus)
+        {
+            IntPtr ownerHwnd = IntPtr.Zero;
+            try
+            {
+                var hostWindow = Window.GetWindow(this);
+                if (hostWindow != null) ownerHwnd = new System.Windows.Interop.WindowInteropHelper(hostWindow).Handle;
+            }
+            catch { }
+
+            // 调用前快照“非 Shell 噪音的新进程”与“可见顶层窗口句柄”，用于判断系统是否真的把文件交出去了
+            HashSet<int> pidsBefore = SnapshotNonShellProcessIds();
+            HashSet<long> hwndsBefore = SnapshotVisibleWindowHandles();
+
+            // SHOpenWithDialog 是模态阻塞调用：用后台定时器每 150ms 探测“选取应用”窗口是否真实出现过
+            int openWithWindowSeenFlag = 0;
+            var seenTimer = new System.Threading.Timer(delegate
+            {
+                try { if (IsNativeOpenWithWindowVisible()) Interlocked.Exchange(ref openWithWindowSeenFlag, 1); } catch { }
+            }, null, 0, 150);
+
+            var info = new NativeOpenAsInfo { pcszFile = sess.LocalFile, pcszClass = null, dwFlags = OpenWithExecFlag };
+            int hr = 0;
+            try { hr = SHOpenWithDialog(ownerHwnd, ref info); }
+            catch (Exception ex)
+            {
+                // P/Invoke 正常按 HRESULT 返回，走到这里属于极端异常
+                hr = ex.HResult;
+            }
+            finally
+            {
+                seenTimer.Dispose();
+            }
+
+            // 不阻塞 UI 线程地等 1.2 秒，给系统刚拉起的编辑器留出建窗时间
+            await Task.Delay(1200);
+            bool windowEverSeen = Volatile.Read(ref openWithWindowSeenFlag) == 1;
+            bool systemHandledIt = hr == 0 && (HasNewNonShellProcessSince(pidsBefore) || HasNewVisibleWindowSince(hwndsBefore));
+
+            if (systemHandledIt)
+            {
+                if (showStatus) SetStatus(string.Format(Strings.SshOpenWithOpenedFormat, sess.RemoteName), false);
+                return;
+            }
+
+            // 弹窗出现过且用户取消/关闭了它（或返回取消 HRESULT）：只提示，不擅自再开默认程序
+            if (windowEverSeen || hr == HrCancelled)
+            {
+                SetStatus(Strings.SshOpenWithCancelled, false);
+                return;
+            }
+
+            // 弹窗从未出现过（系统静默吞掉）：兜底退回默认程序打开；2 秒自动回传监听此前已挂好，依然生效
+            OpenSessionInLocalEditor(sess, false);
+            SetStatus(string.Format(Strings.SshOpenWithFallbackFormat, sess.RemoteName), false);
+        }
+
+        private static HashSet<int> SnapshotNonShellProcessIds()
+        {
+            var set = new HashSet<int>();
+            foreach (Process p in Process.GetProcesses())
+            {
+                try
+                {
+                    if (!IsShellNoiseProcess(p.ProcessName)) set.Add(p.Id);
+                }
+                catch { }
+                finally { p.Dispose(); }
+            }
+            return set;
+        }
+
+        private static bool HasNewNonShellProcessSince(HashSet<int> before)
+        {
+            foreach (Process p in Process.GetProcesses())
+            {
+                try
+                {
+                    if (!before.Contains(p.Id) && !IsShellNoiseProcess(p.ProcessName)) return true;
+                }
+                catch { }
+                finally { p.Dispose(); }
+            }
+            return false;
+        }
+
+        private static bool IsShellNoiseProcess(string name)
+        {
+            switch (name)
+            {
+                case "ShellHost":
+                case "ShellExperienceHost":
+                case "StartMenuExperienceHost":
+                case "explorer":
+                case "conhost":
+                case "rundll32":
+                case "OpenWith":
+                case "svchost":
+                case "dllhost":
+                case "sihost":
+                case "ctfmon":
+                case "RuntimeBroker":
+                case "backgroundTaskHost":
+                case "TextInputHost":
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        private static HashSet<long> SnapshotVisibleWindowHandles()
+        {
+            var set = new HashSet<long>();
+            OwEnumWindows(delegate(IntPtr h, IntPtr p)
+            {
+                if (OwIsWindowVisible(h)) set.Add(h.ToInt64());
+                return true;
+            }, IntPtr.Zero);
+            return set;
+        }
+
+        private struct OwWindowRect { public int Left; public int Top; public int Right; public int Bottom; }
+
+        [DllImport("user32.dll", EntryPoint = "GetWindowRect")]
+        private static extern bool OwGetWindowRect(IntPtr hWnd, out OwWindowRect lpRect);
+
+        [DllImport("user32.dll", EntryPoint = "GetWindowTextLength")]
+        private static extern int OwGetWindowTextLength(IntPtr hWnd);
+
+        [DllImport("user32.dll", EntryPoint = "GetClassNameW", CharSet = CharSet.Unicode)]
+        private static extern int OwGetClassName(IntPtr hWnd, System.Text.StringBuilder lpClassName, int nMaxCount);
+
+        private static bool IsNativeOpenWithWindowVisible()
+        {
+            bool found = false;
+            OwEnumWindows(delegate(IntPtr h, IntPtr p)
+            {
+                if (OwIsWindowVisible(h))
+                {
+                    var cls = new System.Text.StringBuilder(128);
+                    OwGetClassName(h, cls, cls.Capacity);
+                    // Win11 原生“打开方式/选取应用”窗口的专属宿主类名（非通用弹窗类，不会误判）
+                    if (cls.ToString().IndexOf("Open With", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        found = true;
+                        return false;
+                    }
+                }
+                return true;
+            }, IntPtr.Zero);
+            return found;
+        }
+
+        private static bool HasNewVisibleWindowSince(HashSet<long> before)
+        {
+            bool found = false;
+            OwEnumWindows(delegate(IntPtr h, IntPtr p)
+            {
+                if (OwIsWindowVisible(h) && !before.Contains(h.ToInt64()) && OwGetWindowTextLength(h) > 0)
+                {
+                    // 排除输入法候选框、空标题气泡等伪新窗口：必须有非空标题且是 >150x100 的实际窗口
+                    OwWindowRect r;
+                    if (OwGetWindowRect(h, out r) && (r.Right - r.Left) > 150 && (r.Bottom - r.Top) > 100)
+                    {
+                        found = true;
+                        return false;
+                    }
+                }
+                return true;
+            }, IntPtr.Zero);
+            return found;
+        }
+
+        private void StartEditFileWatcher(RemoteEditSession sess)
+        {
+            sess.DebounceTimer = new System.Threading.Timer(
+                delegate { if (!sess.Closed && !sess.SuppressAutoSync) _ = TrySyncSessionAsync(sess, false, true); },
+                null, System.Threading.Timeout.Infinite, System.Threading.Timeout.Infinite);
+
+            var fw = new FileSystemWatcher(sess.LocalDir, Path.GetFileName(sess.LocalFile))
+            {
+                NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.Size | NotifyFilters.FileName,
+                IncludeSubdirectories = false
+            };
+            fw.Changed += delegate { ScheduleAutoSync(sess); };
+            fw.Created += delegate { ScheduleAutoSync(sess); };
+            // VS Code 等编辑器常用“先写临时文件再重命名替换原文件”的原子保存，必须同时听 Renamed
+            fw.Renamed += delegate { ScheduleAutoSync(sess); };
+            fw.EnableRaisingEvents = true;
+            sess.Watcher = fw;
+        }
+
+        private void ScheduleAutoSync(RemoteEditSession sess)
+        {
+            if (sess.Closed || sess.SuppressAutoSync || _isClosing) return;
+            try { sess.DebounceTimer.Change(EditDebounceMs, System.Threading.Timeout.Infinite); } catch { }
+        }
+
+        private async Task<bool> TrySyncSessionAsync(RemoteEditSession sess, bool force, bool reportStatus)
+        {
+            if (!force && (sess.Closed || sess.SuppressAutoSync || _isClosing)) return false;
+            if (!sess.Ready || string.IsNullOrEmpty(sess.LocalFile) || !File.Exists(sess.LocalFile)) return false;
+
+            // 单飞锁：若上一趟还在上传，只记 DirtyPending=1 立即返回，由正在跑的那趟收尾后再补传最新内容
+            if (Interlocked.CompareExchange(ref sess.Syncing, 1, 0) != 0)
+            {
+                Interlocked.Exchange(ref sess.DirtyPending, 1);
+                return false;
+            }
+
+            bool anyOk = true;
+            try
+            {
+                bool oneOk;
+                do
+                {
+                    Interlocked.Exchange(ref sess.DirtyPending, 0);
+                    oneOk = await SyncLatestContentOnceAsync(sess, reportStatus).ConfigureAwait(false);
+                    anyOk = anyOk && oneOk;
+                    if (!oneOk) break;
+                } while (Volatile.Read(ref sess.DirtyPending) == 1 && (force || !sess.Closed));
+            }
+            finally
+            {
+                Interlocked.Exchange(ref sess.Syncing, 0);
+            }
+
+            // 释锁瞬间刚好又进来一笔保存的兜底补触发（间隔极短，不会并发写同一远端文件）
+            if (Volatile.Read(ref sess.DirtyPending) == 1 && !sess.Closed && !sess.SuppressAutoSync && !_isClosing)
+                _ = TrySyncSessionAsync(sess, false, reportStatus);
+            return anyOk;
+        }
+
+        private async Task<bool> SyncLatestContentOnceAsync(RemoteEditSession sess, bool reportStatus)
+        {
+            try
+            {
+                byte[] bytes = await Task.Run(() =>
+                {
+                    // 编辑器刚落盘瞬间文件可能仍有短暂占用，做最多 6 次短重试共享读取（不独占锁文件）
+                    for (int attempt = 0; attempt < 6; attempt++)
+                    {
+                        try
+                        {
+                            using (var fs = new FileStream(sess.LocalFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                            using (var ms = new MemoryStream())
+                            {
+                                fs.CopyTo(ms, 64 * 1024);
+                                return ms.ToArray();
+                            }
+                        }
+                        catch (IOException) when (attempt < 5) { Thread.Sleep(150); }
+                    }
+                    return new byte[0]; // 理论上上面 catch 已抛出/返回，保留兜底
+                });
+
+                string hash = ComputeSha256Hex(bytes);
+                if (string.Equals(hash, sess.LastSyncedHash, StringComparison.Ordinal)) return true; // 内容没变（仅 touch 修改时间）直接跳过
+
+                await Task.Run(() =>
+                {
+                    SftpClient sftp = null;
+                    try
+                    {
+                        sftp = CreateStandaloneSftpClient(sess.Target);
+                        sftp.Connect();
+                        // 覆盖写而非删除重建：保留 Linux 权限位（如 750/755）与属主不变
+                        using (var dst = sftp.Open(sess.RemotePath, System.IO.FileMode.OpenOrCreate, System.IO.FileAccess.Write))
+                        {
+                            dst.SetLength(0);
+                            dst.Write(bytes, 0, bytes.Length);
+                            dst.Flush();
+                        }
+                    }
+                    finally { SafeCloseStandaloneClient(sftp); }
+                });
+
+                sess.LastSyncedHash = hash;
+                if (reportStatus)
+                    PostEditStatus(string.Format(Strings.SshEditSyncedFormat, sess.RemoteName, DateTime.Now.ToString("HH:mm:ss")), false);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                // 静默回传不弹窗打断用户：只在状态栏给出红色提示，本地未回传内容完整保留
+                if (reportStatus)
+                    PostEditStatus(string.Format(Strings.SshEditSyncFailedFormat, ex.Message), true);
+                return false;
+            }
+        }
+
+        private void PostEditStatus(string text, bool isError)
+        {
+            try
+            {
+                if (Dispatcher.CheckAccess()) { if (!_isClosing) SetStatus(text, isError); }
+                else _ = Dispatcher.BeginInvoke(new Action(delegate { if (!_isClosing) SetStatus(text, isError); }));
+            }
+            catch { }
+        }
+
+        private static string ComputeSha256Hex(byte[] bytes)
+        {
+            using (var sha = SHA256.Create())
+            {
+                byte[] hash = sha.ComputeHash(bytes);
+                var sb = new StringBuilder(hash.Length * 2);
+                foreach (byte b in hash) sb.Append(b.ToString("x2"));
+                return sb.ToString();
+            }
+        }
+
+        // 关窗前处理未回传修改：返回 true 表示可以关闭；返回 false 表示用户点了取消，窗口保持打开
+        private bool FlushAndCleanupRemoteEditsBeforeClose()
+        {
+            List<RemoteEditSession> sessions;
+            lock (_editSyncGate) sessions = _activeEdits.Values.ToList();
+            if (sessions.Count == 0) return true;
+
+            Func<RemoteEditSession, bool> isDirty = delegate (RemoteEditSession s)
+            {
+                if (!s.Ready || string.IsNullOrEmpty(s.LocalFile) || !File.Exists(s.LocalFile)) return false;
+                try
+                {
+                    byte[] b;
+                    using (var fs = new FileStream(s.LocalFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                    using (var ms = new MemoryStream()) { fs.CopyTo(ms, 64 * 1024); b = ms.ToArray(); }
+                    return !string.Equals(ComputeSha256Hex(b), s.LastSyncedHash, StringComparison.Ordinal);
+                }
+                catch { return true; } // 读不出来宁可提示确认也不悄悄丢
+            };
+
+            List<RemoteEditSession> dirty = sessions.Where(isDirty).ToList();
+            var keepDirs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            if (dirty.Count > 0)
+            {
+                var choice = MessageBox.Show(Window.GetWindow(this),
+                    string.Format(Strings.SshEditUnsyncedCloseFormat, dirty.Count),
+                    Strings.Tip, MessageBoxButton.YesNoCancel, MessageBoxImage.Warning);
+
+                if (choice == MessageBoxResult.Cancel) return false; // 还没停监听、没删文件，现场原样保留
+
+                if (choice == MessageBoxResult.Yes)
+                {
+                    foreach (var s in sessions) s.SuppressAutoSync = true;
+                    foreach (var s in dirty)
+                    {
+                        try { s.DebounceTimer.Change(System.Threading.Timeout.Infinite, System.Threading.Timeout.Infinite); } catch { }
+                        // 在后台线程执行 SFTP 上传，UI 只等结果（SyncLatestContentOnceAsync 内部不阻塞 Dispatcher）
+                        try { Task.Run(() => TrySyncSessionAsync(s, true, false)).GetAwaiter().GetResult(); } catch { }
+                    }
+                    List<RemoteEditSession> stillDirty = dirty.Where(isDirty).ToList();
+                    if (stillDirty.Count > 0)
+                    {
+                        string paths = string.Join("\r\n", stillDirty.Select(s => s.LocalDir));
+                        MessageBox.Show(Window.GetWindow(this), string.Format(Strings.SshEditKeptLocalFormat, paths),
+                            Strings.Tip, MessageBoxButton.OK, MessageBoxImage.Warning);
+                        foreach (var s in stillDirty) keepDirs.Add(s.LocalDir); // 回传失败的不删本地目录，绝不丢用户修改
+                    }
+                }
+                // choice == No：用户明确放弃未回传修改，下面统一清理临时目录
+            }
+
+            foreach (var s in sessions)
+                StopEditSession(s, !keepDirs.Contains(s.LocalDir ?? ""));
+            return true;
+        }
+
+        private void StopEditSession(RemoteEditSession sess, bool deleteLocalDir)
+        {
+            sess.Closed = true;
+            try { if (sess.DebounceTimer != null) sess.DebounceTimer.Dispose(); } catch { }
+            try
+            {
+                if (sess.Watcher != null)
+                {
+                    sess.Watcher.EnableRaisingEvents = false;
+                    sess.Watcher.Dispose();
+                }
+            }
+            catch { }
+
+            lock (_editSyncGate) _activeEdits.Remove(sess.RemotePath);
+            if (deleteLocalDir && !string.IsNullOrEmpty(sess.LocalDir))
+            {
+                try { if (Directory.Exists(sess.LocalDir)) Directory.Delete(sess.LocalDir, true); } catch { }
+            }
+        }
+
         private void FileListBox_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
             if (!(FileListBox.SelectedItem is SftpFileEntry entry)) return;
@@ -819,20 +1897,11 @@ namespace LyRDM.Wpf
         ///   5. StartUploadPairs：每个文件生成一个 SftpTransferTask 进队列并自动切到“传输队列”页，后台 RunStreamTransfer
         ///      先 EnsureRemoteDirCore 补齐远端目录，再 64KB 分块流写入（可取消、200ms 节流刷新进度），传完刷新目录。
         ///
-        /// 【二、拖拽下载：远程文件 -> 桌面/任意资源管理器文件夹】
-        ///   为什么先下缓存：WPF 无法直接把“远端文件”变成资源管理器认识的本地文件。我们先把选中文件下载到
-        ///   %Temp%\LyRDM_DragCache\<guid>\ 下，再把这批本地路径以 DataFormats.FileDrop 交给系统 DragDrop.DoDragDrop。
-        ///   资源管理器收到后，就按“复制本地文件”处理：它自己知道落点文件夹路径，负责复制过去（原生支持覆盖确认、多选）。
-        ///   链路（方案A按下即预下载 + 方案B松手后台续下再拖）：
-        ///   1. PreviewMouseLeftButtonDown：记录起点、保多选，并按在普通文件上时立即启动 DragOutSession 后台预下载到缓存（方案A）。
-        ///   2. PreviewMouseMove：位移超过系统拖拽阈值才置 DragInitiated=true 并亮出右下角进度卡片（纯单击/按住未动前静默预下载不弹卡片）。
-        ///   3. PreviewMouseLeftButtonUp：
-        ///      - 若未跨过拖拽阈值（只是单击选中）→ 取消会话并删除半成品缓存，绝不白下大文件；
-        ///      - 若已拖过阈值但缓存未下完 → 方案B：不调用 DoDragDrop，继续在后台下载并在卡片上显示百分比与取消按钮。
-        ///   4. 缓存下完后：若左键仍按着且处于拖拽手势中 → 直接 DragDrop.DoDragDrop；若已松手 → 卡片切到“已就绪”，
-        ///      用户按住卡片上的拖拽把手即可再次发起本地 FileDrop 拖拽（零网络等待），也可点“打开缓存目录”在资源管理器里手动拖。
-        ///      注意：缓存不立刻删，由 CleanupOldDragCacheDirs 在下一次拖出时清理 30 分钟前的旧缓存；取消/失败/关闭面板会自动清半成品。
-        /// </summary>
+        /// 【二、拖拽下载：远程文件 -> 桌面/任意资源管理器文件夹（方案A/B预下载与就绪卡片已彻底弃用）】
+        ///   所有大小的文件统一走“1KB 探针定位落点 + 直接下载到目标文件夹”：按下左键只记录起点不下载；
+        ///   1. PreviewMouseMove 位移超过系统阈值才发起 1KB 探针的 DragDrop.DoDragDrop，拖到无效处/Esc 取消则不下载；
+        ///   2. 资源管理器接住探针落盘后，后台定位探针所在目录（即用户松手的目标文件夹），核对暗号后【立刻删除探针】；
+        ///   3. 直接把远端文件下载到该目标文件夹（先写临时后缀再改名），全程无悬浮就绪卡片、无预下载缓存残留。        /// </summary>
         public List<SftpTransferTask> UploadDroppedPaths(IEnumerable<string> droppedPaths, string remoteDir, ConfigModel.Items item)
         {
             var result = new List<SftpTransferTask>();
@@ -897,18 +1966,10 @@ namespace LyRDM.Wpf
                 e.Handled = true;
             }
 
-            // 方案A：<=50MB 中小文件按下即预下载到缓存；>50MB 大文件此处不下载，等移动超阈值后走 1KB 探针法
-            if (_activeDragOut == null && _dragEntry != null && !_dragEntry.IsDirectory && !_dragEntry.IsParent &&
-                _targetItem != null && !string.IsNullOrWhiteSpace(_currentPath))
-            {
-                var chosenOnPress = CollectChosenFiles(_dragEntry, FileListBox.SelectedItems);
-                if (chosenOnPress.Sum(f => Math.Max(0L, f.Length)) <= ProbeThresholdBytes)
-                    StartDragOutSession(_targetItem, _currentPath, chosenOnPress);
-            }
+
         }
 
-        // 左键抬起（同时挂在整个 SftpPanel 根控件上：鼠标拖到路径栏/标题栏等列表外区域松手也能收到；本方法幂等，冒泡触发两次无副作用）：
-        // 恢复单击单选；对预下载会话收尾——纯单击直接取消、拖起后提前松手转后台续下（方案B）、已完成则忽略
+        // 左键抬起（同时挂在整个 SftpPanel 根控件上，拖到列表外松手也能收到）：恢复单击单选并清空按住行记录（纯清理，不触发网络/下载）
         private void FileListBox_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
             if (_preserveSelectionOnMouseUp && _dragEntry != null)
@@ -918,42 +1979,12 @@ namespace LyRDM.Wpf
             }
             _preserveSelectionOnMouseUp = false;
             _dragEntry = null;
-
-            var s = _activeDragOut;
-            if (s == null || !s.GestureActive || s.Completed) return;
-            s.GestureActive = false;
-            if (!s.DragInitiated)
-            {
-                CancelDragOutSession(s); // 只是点一下选中，没打算拖：取消后台读取，半成品缓存由 RunDragOutDownloadAsync 收尾删除
-                return;
-            }
-            // 方案B：用户已经往外拖了但大文件还没下完就松了手——不再盲目调 DoDragDrop，转为后台继续下载并显示悬浮卡片进度
-            UpdateDragOutCardUi(s);
         }
 
-        // 按住移动：超过系统拖拽阈值才把会话标记为“用户真想拖出（DragInitiated=true）”，并亮出进度卡片
+        // 按住移动：位移超过系统拖拽阈值才认定用户真的要拖出（普通单击/双击不触发任何下载），随后统一走 1KB 探针拖拽
         private void FileListBox_PreviewMouseMove(object sender, MouseEventArgs e)
         {
             if (e.LeftButton != MouseButtonState.Pressed) return;
-
-            if (_activeDragOut != null)
-            {
-                var s = _activeDragOut;
-                if (!s.GestureActive || s.DragInitiated || s.Completed) return; // 已标记拖拽或不在本次按住手势内，不重复处理
-                Point nowS = e.GetPosition(this);
-                Vector diffS = Point.Subtract(nowS, _dragStartPoint);
-                if (Math.Abs(diffS.X) < SystemParameters.MinimumHorizontalDragDistance &&
-                    Math.Abs(diffS.Y) < SystemParameters.MinimumVerticalDragDistance) return;
-
-                s.DragInitiated = true;
-                _dragEntry = null;
-                _preserveSelectionOnMouseUp = false;
-                Mouse.Capture(null); // 释放列表鼠标捕获，稍后进入系统级 DoDragDrop 才能正常收到鼠标消息
-                UpdateDragOutCardUi(s);
-                return;
-            }
-
-            // 没有预下载会话（按的是大文件或文件夹行）：超过系统拖拽阈值后按文件大小分流
             if (_dragEntry == null) return;
             Point now = e.GetPosition(this);
             Vector diff = Point.Subtract(now, _dragStartPoint);
@@ -970,18 +2001,16 @@ namespace LyRDM.Wpf
             }
 
             var chosen = CollectChosenFiles(entry, FileListBox.SelectedItems);
-            if (chosen.Sum(f => Math.Max(0L, f.Length)) > ProbeThresholdBytes)
-            {
-                // >50MB：完全不在本地预下载，创建 1KB 探针文件走原生 DoDragDrop 定位目标文件夹
-                Mouse.Capture(null);
-                _ = RunProbeDragOutAsync(_targetItem, _currentPath, chosen);
-            }
+            if (chosen.Count == 0) return;
+            // 所有大小的文件统一走 1KB 探针定位目标文件夹后直接下载，绝不预先下载、不弹就绪卡片
+            Mouse.Capture(null);
+            _ = RunProbeDragOutAsync(_targetItem, _currentPath, chosen);
         }
 
-        // ==================== >50MB 大文件：1KB 探针定位落点 + 直接落盘下载 ====================
+        // ==================== 拖拽下载（全尺寸统一）：1KB 探针定位落点 + 直接落盘下载 ====================
 
         /// <summary>
-        /// 大文件拖拽（不预下载）：
+        /// 拖拽下载（所有大小文件统一、不预下载）：
         /// 1) 造一个 1KB（文件名带唯一 GUID、内容带固定暗号）的探针文件，用原生 FileDrop + DoDragDrop 发起系统拖拽；
         /// 2) 用户拖到桌面/文件夹松手时资源管理器把 1KB 探针复制过去；若返回非 Copy（取消/无效落点）则直接清理结束；
         /// 3) 后台在所有打开的资源管理器窗口目录 + 桌面（含一级子目录）里按 GUID 文件名 + 暗号找探针落点（最多轮询 5 秒）；
@@ -1347,271 +2376,6 @@ namespace LyRDM.Wpf
             return n.Length > 200 ? n.Substring(0, 200) : n;
         }
 
-        private void StartDragOutSession(ConfigModel.Items target, string remoteDir, List<SftpFileEntry> chosen)
-        {
-            if (chosen == null || chosen.Count == 0) return;
-            var s = new DragOutSession
-            {
-                Target = target,
-                RemoteDir = remoteDir,
-                Files = chosen,
-                TempDir = Path.Combine(Path.GetTempPath(), "LyRDM_DragCache", Guid.NewGuid().ToString("N")),
-                GestureActive = true,   // 刚按下左键，手势活跃中
-                DragInitiated = false,
-                TotalBytes = chosen.Sum(f => Math.Max(0L, f.Length))
-            };
-            _activeDragOut = s;
-            _ = RunDragOutDownloadAsync(s); // 在 UI 线程调用，await 结束后自动回到 UI 线程更新卡片/进入系统拖拽
-        }
-
-        /// <summary>
-        /// 后台分块下载到本地缓存（带取消令牌与 200ms 节流的整体百分比汇报），完成后决定走哪条路：
-        ///  - 若用户仍按住左键且已拖过阈值 → 直接进入 DoDragDrop（小/中文件无感快路径）；
-        ///  - 若用户已提前松手（方案B）→ 卡片切到“已就绪”，由用户按住卡片把手再发起本地拖拽（秒开，无需再按网络下载等待）。
-        /// 若中途取消或出错：先等后台流关闭，再异步删除半成品临时目录。
-        /// </summary>
-        private async Task RunDragOutDownloadAsync(DragOutSession s)
-        {
-            var token = s.Cts.Token;
-            bool canceled = false;
-            string errorMsg = null;
-            List<string> paths = new List<string>();
-            try
-            {
-                CleanupOldDragCacheDirs(Path.Combine(Path.GetTempPath(), "LyRDM_DragCache"));
-                paths = await Task.Run(() =>
-                {
-                    var result = new List<string>();
-                    Directory.CreateDirectory(s.TempDir);
-                    // 独立 SftpClient：自带密钥/密码认证与 HostKey 指纹校验，与目录浏览连接互不抢占
-                    SftpClient sftp = SshClientFactory.CreateSftpClient(s.Target);
-                    long doneBytes = 0;
-                    long lastReportTicks = 0;
-                    try
-                    {
-                        sftp.Connect();
-                        token.ThrowIfCancellationRequested();
-                        foreach (var f in s.Files)
-                        {
-                            string lp = Path.Combine(s.TempDir, SanitizeLocalFileName(f.Name));
-                            using (var src = sftp.OpenRead(CombinePath(s.RemoteDir, f.Name)))
-                            using (var dst = File.Create(lp))
-                            {
-                                byte[] buf = new byte[64 * 1024];
-                                int r;
-                                while ((r = src.Read(buf, 0, buf.Length)) > 0)
-                                {
-                                    token.ThrowIfCancellationRequested(); // 每块检查取消，取消后立即停止读远端流
-                                    dst.Write(buf, 0, r);
-                                    doneBytes += r;
-                                    long nowTicks = DateTime.UtcNow.Ticks;
-                                    if (nowTicks - lastReportTicks >= TimeSpan.TicksPerMillisecond * 200)
-                                    {
-                                        lastReportTicks = nowTicks;
-                                        int pct = s.TotalBytes > 0 ? (int)Math.Min(99, doneBytes * 100 / s.TotalBytes) : 0;
-                                        Dispatcher.BeginInvoke(new Action(() => ReportDragOutProgress(s, pct)));
-                                    }
-                                }
-                            }
-                            result.Add(lp);
-                        }
-                    }
-                    finally
-                    {
-                        // 无论正常/取消/异常都先断开并释放 SFTP 连接与文件流，确保回到 UI 线程删半成品目录时文件不再被占用
-                        try { if (sftp.IsConnected) sftp.Disconnect(); } catch { }
-                        try { sftp.Dispose(); } catch { }
-                    }
-                    return result;
-                });
-            }
-            catch (OperationCanceledException) { canceled = true; }
-            catch (Exception ex)
-            {
-                if (token.IsCancellationRequested) canceled = true; else errorMsg = ex.Message;
-            }
-
-            // 回到 UI 线程（sftp 流已释放）
-            if (canceled || errorMsg != null || _isClosing || !ReferenceEquals(_activeDragOut, s))
-            {
-                _ = Task.Run(() => TryDeleteDir(s.TempDir)); // 清理半成品文件，释放 C 盘空间
-                if (ReferenceEquals(_activeDragOut, s))
-                {
-                    _activeDragOut = null;
-                    DragOutCard.Visibility = Visibility.Collapsed;
-                    if (!canceled && !string.IsNullOrEmpty(errorMsg) && !_isClosing) SetStatus(errorMsg, true);
-                }
-                return;
-            }
-
-            s.LocalPaths = paths;
-            s.Completed = true;
-            s.LastPercent = 100;
-            DirStatusText.Visibility = Visibility.Collapsed;
-
-            if (s.GestureActive && s.DragInitiated && Mouse.LeftButton == MouseButtonState.Pressed)
-            {
-                // 下载快、用户还按着左键且已经拖起来了：直接发起系统拖拽（无感快路径）
-                BeginSystemDragOut(s, FileListBox);
-            }
-            else
-            {
-                // 用户已松手（或按住未动）：在悬浮卡片上展示“按住拖到桌面/文件夹”把手与打开缓存目录入口
-                s.GestureActive = false;
-                UpdateDragOutCardUi(s);
-            }
-        }
-
-        // 在 UI 线程刷新预下载卡片：进度百分比、取消按钮、就绪后的拖拽把手；未跨过拖拽阈值的静默预下载不弹卡片
-        private void UpdateDragOutCardUi(DragOutSession s)
-        {
-            if (!ReferenceEquals(_activeDragOut, s) || _isClosing) return;
-
-            if (s.Completed)
-            {
-                DragOutCardTitle.Text = Strings.SshDragReadyTitle;
-                DragOutProgressBar.Value = 100;
-                DragOutStatusText.Text = s.Files.Count == 1
-                    ? s.Files[0].Name
-                    : s.Files[0].Name + " 等 " + s.Files.Count + " 个文件";
-                DragOutCancelBtn.Visibility = Visibility.Collapsed;
-                DragOutReadyBtn.Visibility = Visibility.Visible;
-                DragOutOpenFolderBtn.Visibility = Visibility.Visible;
-                DragOutCard.Visibility = Visibility.Visible;
-                return;
-            }
-
-            DragOutCardTitle.Text = string.Format(Strings.SshDragPreparingTitleFormat, s.Files.Count);
-            DragOutProgressBar.Value = s.LastPercent;
-            // 拖起后提前松手（GestureActive=false 且 DragInitiated=true）显示“已松开鼠标，后台继续准备”
-            bool releasedMidway = s.DragInitiated && !s.GestureActive;
-            DragOutStatusText.Text = string.Format(
-                releasedMidway ? Strings.SshDragReleasedContinueFormat : Strings.SshDragPreparingPctFormat, s.LastPercent);
-            DragOutCancelBtn.Visibility = Visibility.Visible;
-            DragOutReadyBtn.Visibility = Visibility.Collapsed;
-            DragOutOpenFolderBtn.Visibility = Visibility.Collapsed;
-            if (s.DragInitiated) DragOutCard.Visibility = Visibility.Visible; // 纯按住未移动前保持静默预下载，不闪卡片
-        }
-
-        private void ReportDragOutProgress(DragOutSession s, int pct)
-        {
-            if (!ReferenceEquals(_activeDragOut, s) || s.Completed) return;
-            s.LastPercent = pct;
-            UpdateDragOutCardUi(s);
-        }
-
-        // 真正发起 Windows 系统拖拽（FileDrop 里放本地缓存路径）。返回 Copy 表示资源管理器已接手复制；返回 None 则恢复就绪卡片供重试
-        private void BeginSystemDragOut(DragOutSession s, DependencyObject source)
-        {
-            if (s == null || s.LocalPaths.Count == 0) return;
-            if (Mouse.LeftButton != MouseButtonState.Pressed) return; // 左键未按住时绝不调用 DoDragDrop，避免秒退/卡态
-            if (s.LocalPaths.Any(p => !File.Exists(p))) { SetStatus(Strings.SshDropNoFiles, true); return; }
-
-            s.GestureActive = false;
-            DragOutCard.Visibility = Visibility.Collapsed;
-            DragDropEffects effect;
-            try
-            {
-                var dataObj = new DataObject();
-                dataObj.SetData(DataFormats.FileDrop, s.LocalPaths.ToArray());
-                // 同步模态调用：期间由 Windows/资源管理器接管鼠标与落点复制，返回前源缓存不能删
-                effect = DragDrop.DoDragDrop(source, dataObj, DragDropEffects.Copy);
-            }
-            catch (Exception ex)
-            {
-                SetStatus(ex.Message, true);
-                effect = DragDropEffects.None;
-            }
-
-            if (!ReferenceEquals(_activeDragOut, s) || _isClosing) return;
-            if (effect == DragDropEffects.None)
-            {
-                UpdateDragOutCardUi(s); // 用户拖到无效位置或按 Esc 取消：缓存还在，恢复“已就绪”卡片允许再拖
-            }
-            else
-            {
-                // 资源管理器已认领复制：缓存留给下次拖出时的 30 分钟超期清理，防复制未完成被删源文件
-                _activeDragOut = null;
-            }
-        }
-
-        // 取消指定会话：立即释放 _activeDragOut 占用并隐藏卡片，半成品目录由 RunDragOutDownloadAsync 在流关闭后清理
-        private void CancelDragOutSession(DragOutSession s)
-        {
-            if (s == null) return;
-            try { s.Cts.Cancel(); } catch { }
-            s.GestureActive = false;
-            if (ReferenceEquals(_activeDragOut, s))
-            {
-                _activeDragOut = null;
-                if (DragOutCard != null) DragOutCard.Visibility = Visibility.Collapsed;
-            }
-        }
-
-        private void CancelActiveDragOut()
-        {
-            if (_activeDragOut != null) CancelDragOutSession(_activeDragOut);
-        }
-
-        private static void TryDeleteDir(string dir)
-        {
-            try
-            {
-                Thread.Sleep(200); // 给流释放/句柄关闭留一点余量
-                if (Directory.Exists(dir)) Directory.Delete(dir, true);
-            }
-            catch { }
-        }
-
-        private void DragOutCancelBtn_Click(object sender, RoutedEventArgs e)
-        {
-            CancelActiveDragOut();
-        }
-
-        // 右上角 ×：下载中点 × 等同于取消并删半成品；已就绪点 × 仅关闭卡片并顺手清掉这批本地缓存
-        private void DragOutCloseBtn_Click(object sender, RoutedEventArgs e)
-        {
-            var s = _activeDragOut;
-            if (s == null) { DragOutCard.Visibility = Visibility.Collapsed; return; }
-            if (!s.Completed) { CancelDragOutSession(s); return; }
-            _activeDragOut = null;
-            DragOutCard.Visibility = Visibility.Collapsed;
-            string dir = s.TempDir;
-            _ = Task.Run(() => TryDeleteDir(dir));
-        }
-
-        // 打开缓存目录并选中第一个文件，用户也可以直接在原生资源管理器里 Ctrl+A 全选拖走
-        private void DragOutOpenFolderBtn_Click(object sender, RoutedEventArgs e)
-        {
-            var s = _activeDragOut;
-            if (s == null || s.LocalPaths.Count == 0) return;
-            string first = s.LocalPaths[0];
-            if (File.Exists(first))
-                System.Diagnostics.Process.Start("explorer.exe", "/select,\"" + first + "\"");
-        }
-
-        // 就绪卡片的“拖拽把手”：按下它的左键瞬间文件早已在本地缓存，直接 DoDragDrop 零等待拖出
-        private void DragOutReadyBtn_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-        {
-            e.Handled = true;
-            var s = _activeDragOut;
-            if (s != null && s.Completed) BeginSystemDragOut(s, DragOutReadyBtn);
-        }
-
-        // 清理缓存根目录下最后修改时间早于 30 分钟的子目录；被占用或删除失败的目录直接跳过，不影响本次拖拽
-        private static void CleanupOldDragCacheDirs(string cacheRoot)
-        {
-            try
-            {
-                if (!Directory.Exists(cacheRoot)) return;
-                DateTime cutoff = DateTime.Now.AddMinutes(-30);
-                foreach (var dir in Directory.GetDirectories(cacheRoot))
-                {
-                    try { if (Directory.GetLastWriteTime(dir) < cutoff) Directory.Delete(dir, true); } catch { }
-                }
-            }
-            catch { }
-        }
         // 上传悬停（DragEnter 和 DragOver 共用）：持续告诉系统“能不能放、放哪”，并实时刷新蓝色提示层上的目标目录文字
         private void FilesView_DragOver(object sender, DragEventArgs e)
         {

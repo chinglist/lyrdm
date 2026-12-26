@@ -6,6 +6,54 @@
              PreviewMouseLeftButtonUp="FileListBox_PreviewMouseLeftButtonUp">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <!-- 文件列表右键菜单：编辑/打开方式、剪贴板复制剪切粘贴、重命名、下载、刷新、删除 -->
+        <Style x:Key="SftpMenuItem" TargetType="MenuItem">
+            <Setter Property="Foreground" Value="#334155"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="5" Margin="2,1" Padding="8,0" Height="32">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="24"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <ContentPresenter Content="{TemplateBinding Icon}" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                                <ContentPresenter Grid.Column="1" Content="{TemplateBinding Header}" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#EEF4FF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SftpMenuSep" TargetType="Separator">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Separator">
+                        <Border Height="1" Background="#E2E8F0" Margin="10,5"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="CtxIcon" TargetType="Path">
+            <Setter Property="Width" Value="15"/>
+            <Setter Property="Height" Value="15"/>
+            <Setter Property="Stretch" Value="Uniform"/>
+            <Setter Property="Fill" Value="Transparent"/>
+            <Setter Property="Stroke" Value="#475569"/>
+            <Setter Property="StrokeThickness" Value="1.7"/>
+            <Setter Property="StrokeStartLineCap" Value="Round"/>
+            <Setter Property="StrokeEndLineCap" Value="Round"/>
+            <Setter Property="StrokeLineJoin" Value="Round"/>
+        </Style>
         <!-- 分段切换按钮样式 -->
         <Style x:Key="SegRadio" TargetType="RadioButton">
             <Setter Property="Cursor" Value="Hand"/>
@@ -187,9 +235,70 @@
                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                              ItemContainerStyle="{StaticResource FileListItem}" SelectionMode="Extended"
                              MouseDoubleClick="FileListBox_MouseDoubleClick"
+                             PreviewMouseRightButtonDown="FileListBox_PreviewMouseRightButtonDown"
                              PreviewMouseLeftButtonDown="FileListBox_PreviewMouseLeftButtonDown"
                              PreviewMouseMove="FileListBox_PreviewMouseMove"
                              PreviewMouseLeftButtonUp="FileListBox_PreviewMouseLeftButtonUp">
+                        <ListBox.ContextMenu>
+                            <ContextMenu MinWidth="164" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" Padding="4"
+                                         HasDropShadow="True" Opened="ContextMenu_Opened">
+                                <ContextMenu.Effect>
+                                    <DropShadowEffect BlurRadius="14" ShadowDepth="2" Opacity="0.18"/>
+                                </ContextMenu.Effect>
+                                <!-- 第一组：编辑 / 打开方式 -->
+                                <MenuItem Style="{StaticResource SftpMenuItem}" Header="{x:Static local:Strings.Edit}" FontWeight="SemiBold" Click="EditRemoteMenuItem_Click">
+                                    <MenuItem.Icon>
+                                        <Path Style="{StaticResource CtxIcon}" Data="M3,17.5 L16.5,4 A2.1,2.1 0 0 1 19.5,7 L6,20.5 L2.5,21 Z"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Style="{StaticResource SftpMenuItem}" Header="{x:Static local:Strings.SshCtxOpenWith}" Click="OpenWithRemoteMenuItem_Click">
+                                    <MenuItem.Icon>
+                                        <Path Style="{StaticResource CtxIcon}" Data="M4,10 H12 V20 H4 Z M9,4 H20 V15 H12 M15,4 L20,9"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <Separator Style="{StaticResource SftpMenuSep}"/>
+                                <!-- 第二组：复制 / 剪切 / 粘贴 -->
+                                <MenuItem Style="{StaticResource SftpMenuItem}" Header="{x:Static local:Strings.SshCtxCopy}" Click="CopyRemoteMenuItem_Click">
+                                    <MenuItem.Icon>
+                                        <Path Style="{StaticResource CtxIcon}" Data="M9,8 H20 V20 H9 Z M15,8 V4 H4 V16 H8"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Style="{StaticResource SftpMenuItem}" Header="{x:Static local:Strings.SshCtxCut}" Click="CutRemoteMenuItem_Click">
+                                    <MenuItem.Icon>
+                                        <Path Style="{StaticResource CtxIcon}" Data="M3,18 A3,3 0 1,0 9,18 A3,3 0 1,0 3,18 Z M15,18 A3,3 0 1,0 21,18 A3,3 0 1,0 15,18 Z M8.2,15.8 L20,4 M15.8,15.8 L4,4"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Style="{StaticResource SftpMenuItem}" Header="{x:Static local:Strings.SshCtxPaste}" Tag="Paste" Click="PasteRemoteMenuItem_Click">
+                                    <MenuItem.Icon>
+                                        <Path Style="{StaticResource CtxIcon}" Data="M8,5 H5 V21 H19 V5 H16 M9,3 H15 V7 H9 Z"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <Separator Style="{StaticResource SftpMenuSep}"/>
+                                <!-- 第三组：重命名 / 下载 / 刷新 -->
+                                <MenuItem Style="{StaticResource SftpMenuItem}" Header="{x:Static local:Strings.SshCtxRename}" Click="RenameRemoteMenuItem_Click">
+                                    <MenuItem.Icon>
+                                        <Path Style="{StaticResource CtxIcon}" Data="M3,4 H14 L21,12 L14,20 H3 Z"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Style="{StaticResource SftpMenuItem}" Header="{x:Static local:Strings.SshDownload}" Click="DownloadSelectedMenuItem_Click">
+                                    <MenuItem.Icon>
+                                        <Path Style="{StaticResource CtxIcon}" Data="M12,3 V15 M7,10 L12,15 L17,10 M4,20 H20"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Style="{StaticResource SftpMenuItem}" Header="{x:Static local:Strings.SshDirRefresh}" Click="RefreshRemoteMenuItem_Click">
+                                    <MenuItem.Icon>
+                                        <Path Style="{StaticResource CtxIcon}" Data="M5,9 A7,7 0 0,1 17,6 M19,4 V8 H15 M19,15 A7,7 0 0,1 7,18 M5,20 V16 H9"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <Separator Style="{StaticResource SftpMenuSep}"/>
+                                <!-- 第四组：删除（危险操作红色） -->
+                                <MenuItem Style="{StaticResource SftpMenuItem}" Foreground="#DC2626" Header="{x:Static local:Strings.Delete}" Click="DeleteRemoteMenuItem_Click">
+                                    <MenuItem.Icon>
+                                        <Path Style="{StaticResource CtxIcon}" Stroke="#DC2626" Data="M4,7 H20 M9,7 V4 H15 V7 M6,7 L7,21 H17 L18,7 M10,11 V17 M14,11 V17"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                            </ContextMenu>
+                        </ListBox.ContextMenu>
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <Grid>
@@ -214,55 +323,6 @@
                             <TextBlock Text="⇪" FontSize="34" Foreground="#2F6BFF" HorizontalAlignment="Center" Margin="0,0,0,8"/>
                             <TextBlock x:Name="UploadDropHintText" FontSize="14" FontWeight="SemiBold"
                                        Foreground="#1D4ED8" TextWrapping="Wrap" TextAlignment="Center"/>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- 拖拽下载预下载卡片：
-                         1) 方案A：按住左键即后台预下载，下载中显示百分比进度与取消；
-                         2) 方案B：大文件未下完用户提前松手时，继续在后台下载；下好后展示“按住拖到…”把手，再按一下把手即可秒发起拖拽（无需死按鼠标）。 -->
-                    <Border x:Name="DragOutCard" Grid.Row="3" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                            Width="340" Margin="0,0,12,12" Padding="12,10" CornerRadius="8"
-                            Background="#FFFFFF" BorderBrush="#2F6BFF" BorderThickness="1.5"
-                            Panel.ZIndex="25" Visibility="Collapsed">
-                        <Border.Effect>
-                            <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.18"/>
-                        </Border.Effect>
-                        <StackPanel>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock x:Name="DragOutCardTitle" Grid.Column="0" FontSize="13" FontWeight="SemiBold"
-                                           Foreground="#1F2937" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-                                <Button Grid.Column="1" Content="×" FontSize="14" Width="22" Height="22" Padding="0" Margin="6,0,0,0"
-                                        Background="Transparent" BorderThickness="0" Foreground="#94A3B8" Cursor="Hand"
-                                        ToolTip="{x:Static local:Strings.SshTransferCancel}" Click="DragOutCloseBtn_Click"/>
-                            </Grid>
-                            <ProgressBar x:Name="DragOutProgressBar" Value="0" Maximum="100" Height="6" Margin="0,8,0,6"
-                                         Foreground="#2F6BFF" Background="#E2E8F0"/>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock x:Name="DragOutStatusText" Grid.Column="0" FontSize="11" Foreground="#64748B"
-                                           VerticalAlignment="Center" TextWrapping="Wrap"/>
-                                <Button x:Name="DragOutCancelBtn" Grid.Column="1" Content="{x:Static local:Strings.SshTransferCancel}"
-                                        FontSize="11" Height="24" Padding="8,0" Margin="8,0,0,0" Background="Transparent"
-                                        BorderBrush="#CBD5E1" BorderThickness="1" Foreground="#64748B" Cursor="Hand"
-                                        Click="DragOutCancelBtn_Click"/>
-                            </Grid>
-                            <Border x:Name="DragOutReadyBtn" Margin="0,8,0,0" Height="32" Background="#2F6BFF" CornerRadius="5"
-                                    Cursor="Hand" Visibility="Collapsed" ToolTip="{x:Static local:Strings.SshDragHoldToTarget}"
-                                    PreviewMouseLeftButtonDown="DragOutReadyBtn_PreviewMouseLeftButtonDown">
-                                <TextBlock Text="{x:Static local:Strings.SshDragHoldToTarget}" Foreground="White" FontSize="12"
-                                           FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                            <Button x:Name="DragOutOpenFolderBtn" Margin="0,6,0,0" Height="26" FontSize="11"
-                                    Content="{x:Static local:Strings.SshDragOpenCache}" Background="Transparent"
-                                    Foreground="#2F6BFF" BorderBrush="#BFDBFE" BorderThickness="1" Cursor="Hand"
-                                    Visibility="Collapsed" Click="DragOutOpenFolderBtn_Click"/>
                         </StackPanel>
                     </Border>
                 </Grid>
@@ -309,6 +369,7 @@
                             Height="34" Padding="16,0" Margin="0,0,8,0" FontSize="13"/>
                     <Button Content="{x:Static local:Strings.SshDownload}" Click="DownloadBtn_Click" Style="{StaticResource GhostButton}"
                             Height="34" Padding="16,0" FontSize="13"/>
+
                 </StackPanel>
             </Border>
         </Grid>

@@ -116,7 +116,11 @@ namespace LyRDM.Wpf
 
         private void SshWindow_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            SftpDrawer?.DisposePanel();
+            if (SftpDrawer != null && !SftpDrawer.DisposePanel())
+            {
+                e.Cancel = true; // 用户在“未回传修改”确认框里点了取消：不关闭 SSH 窗口，保留现场
+                return;
+            }
 
             foreach (var ctrl in _sessions.Values)
             {
