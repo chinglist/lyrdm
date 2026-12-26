@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
@@ -65,6 +65,8 @@ namespace LyRDM.Wpf
             };
         }
 
+        public ConfigModel.Items CurrentItem => _item;
+
         public void StartSession(ConfigModel.Items item)
         {
             _item = item;
@@ -107,7 +109,7 @@ namespace LyRDM.Wpf
             }
             catch (Exception ex)
             {
-                WriteLocalTip($"\x1b[31m[WebView2 初始化失败] {ex.Message}\x1b[0m\r\n");
+                WriteLocalTip("\x1b[31m" + string.Format(Strings.SshMsgWebViewInitFail, ex.Message) + "\x1b[0m\r\n");
             }
         }
 
@@ -203,7 +205,7 @@ namespace LyRDM.Wpf
             }
             catch (Exception ex)
             {
-                WriteLocalTip("\r\n\x1b[33m[消息处理异常] " + ex.Message + "\x1b[0m\r\n");
+                WriteLocalTip("\r\n\x1b[33m" + string.Format(Strings.SshMsgMsgError, ex.Message) + "\x1b[0m\r\n");
             }
         }
 
@@ -242,7 +244,7 @@ namespace LyRDM.Wpf
             }
         }
 
-        private static void ParseAddress(string address, out string host, out int port)
+        internal static void ParseAddress(string address, out string host, out int port)
         {
             host = (address ?? "").Trim();
             port = 22;
@@ -269,15 +271,23 @@ namespace LyRDM.Wpf
             var user = (_item.username ?? "").Trim();
             if (string.IsNullOrWhiteSpace(host) || string.IsNullOrWhiteSpace(user))
             {
-                WriteLocalTip("\x1b[31m[配置错误] 主机或用户名不能为空。\x1b[0m\r\n");
+                WriteLocalTip("\x1b[31m" + Strings.SshMsgHostUserEmpty + "\x1b[0m\r\n");
                 return;
             }
 
             bool useKey = string.Equals(_item.sshAuthType, "key", StringComparison.OrdinalIgnoreCase);
             var keyPath = (_item.sshKeyPath ?? "").Trim();
+            var keyPassCipher = _item.sshKeyPass ?? "";
+            var keyPass = SecretProtector.Unprotect(keyPassCipher);
             if (useKey && (string.IsNullOrEmpty(keyPath) || !File.Exists(keyPath)))
             {
-                WriteLocalTip($"\x1b[31m[配置错误] 私钥文件不存在：{keyPath}\x1b[0m\r\n");
+                WriteLocalTip("\x1b[31m" + string.Format(Strings.SshMsgKeyFileNotFound, keyPath) + "\x1b[0m\r\n");
+                ReconnectBtn.Visibility = Visibility.Visible;
+                return;
+            }
+            if (useKey && !string.IsNullOrEmpty(keyPassCipher) && string.IsNullOrEmpty(keyPass))
+            {
+                WriteLocalTip("\x1b[31m" + Strings.SshMsgKeyPassDecryptFail + "\x1b[0m\r\n");
                 ReconnectBtn.Visibility = Visibility.Visible;
                 return;
             }
@@ -285,9 +295,11 @@ namespace LyRDM.Wpf
             _connecting = true;
             Disconnect(false);
             ReconnectBtn.Visibility = Visibility.Collapsed;
-            WriteLocalTip($"正在连接 {user}@{host}:{port}（{(useKey ? "私钥认证" : "密码认证")}）...\r\n");
+            WriteLocalTip(string.Format(Strings.SshMsgConnectingFormat, user, host, port,
+                useKey ? Strings.SshAuthKey : Strings.SshAuthPassword) + "\r\n");
 
             int cols = _cols, rows = _rows;
+            bool hostKeyRejected = false;
             try
             {
                 var pwd = _item.password ?? "";
@@ -296,13 +308,16 @@ namespace LyRDM.Wpf
                     SshClient client;
                     if (useKey)
                     {
-                        var keyFile = new PrivateKeyFile(keyPath);
+                        var keyFile = string.IsNullOrEmpty(keyPass)
+                            ? new PrivateKeyFile(keyPath)
+                            : new PrivateKeyFile(keyPath, keyPass);
                         client = new SshClient(host, port, user, keyFile);
                     }
                     else
                     {
                         client = new SshClient(host, port, user, pwd);
                     }
+                    client.HostKeyReceived += (s, ev) => { HostKeyManager.Handle(host, port, ev); if (!ev.CanTrust) hostKeyRejected = true; };
                     client.KeepAliveInterval = TimeSpan.FromSeconds(30);
                     client.Connect();
                     var shell = client.CreateShellStream("xterm-256color", (uint)cols, (uint)rows, 0, 0, 32768);
@@ -341,7 +356,7 @@ namespace LyRDM.Wpf
             {
                 if (!_disposedControl)
                 {
-                    WriteLocalTip($"\x1b[31m[连接失败] {ex.Message}\x1b[0m\r\n");
+                    if (hostKeyRejected) WriteLocalTip("\x1b[33m" + Strings.SshHostKeyRejectedTip + "\x1b[0m\r\n"); else WriteLocalTip("\x1b[31m" + string.Format(Strings.SshMsgConnectFailed, ex.Message) + "\x1b[0m\r\n");
                     ReconnectBtn.Visibility = Visibility.Visible;
                 }
             }
@@ -417,7 +432,7 @@ namespace LyRDM.Wpf
             {
                 ReconnectBtn.Visibility = showNotice ? Visibility.Visible : Visibility.Collapsed;
                 if (showNotice && (shell != null || client != null))
-                    WriteLocalTip("\r\n\x1b[90m[会话已断开]\x1b[0m\r\n");
+                    WriteLocalTip("\r\n\x1b[90m" + Strings.SshMsgSessionClosed + "\x1b[0m\r\n");
             }
         }
     }

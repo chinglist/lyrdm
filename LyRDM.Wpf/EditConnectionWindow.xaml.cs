@@ -1,8 +1,11 @@
-using System;
+﻿using System;
 using System.IO;
+using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using Renci.SshNet;
 
 namespace LyRDM.Wpf
 {
@@ -32,6 +35,7 @@ namespace LyRDM.Wpf
                 UserBox.Text = existing.username;
                 PwdBox.Password = existing.password;
                 KeyPathBox.Text = existing.sshKeyPath;
+                KeyPassBox.Password = SecretProtector.Unprotect(existing.sshKeyPass);
                 var isKeyAuth = isSsh && string.Equals(existing.sshAuthType, "key", StringComparison.OrdinalIgnoreCase);
                 SshKeyRadio.IsChecked = isKeyAuth;
                 SshPwdRadio.IsChecked = !isKeyAuth;
@@ -40,6 +44,88 @@ namespace LyRDM.Wpf
             }
 
             RefreshVisibility();
+            InitPasswordEyes();
+        }
+
+        private bool _pwdShown;
+        private bool _keyPassShown;
+        private bool _syncingPass;
+
+        private void InitPasswordEyes()
+        {
+            PwdBox.PasswordChanged += (s, e) =>
+            {
+                if (_syncingPass) return;
+                _syncingPass = true;
+                PwdPlainText.Text = PwdBox.Password;
+                _syncingPass = false;
+            };
+            PwdPlainText.TextChanged += (s, e) =>
+            {
+                if (_syncingPass) return;
+                _syncingPass = true;
+                PwdBox.Password = PwdPlainText.Text;
+                _syncingPass = false;
+            };
+            KeyPassBox.PasswordChanged += (s, e) =>
+            {
+                if (_syncingPass) return;
+                _syncingPass = true;
+                KeyPassPlainText.Text = KeyPassBox.Password;
+                _syncingPass = false;
+            };
+            KeyPassPlainText.TextChanged += (s, e) =>
+            {
+                if (_syncingPass) return;
+                _syncingPass = true;
+                KeyPassBox.Password = KeyPassPlainText.Text;
+                _syncingPass = false;
+            };
+            PwdPlainText.Text = PwdBox.Password ?? "";
+            KeyPassPlainText.Text = KeyPassBox.Password ?? "";
+            UpdateEyeUi();
+        }
+
+        private void PasswordEye_Click(object sender, RoutedEventArgs e)
+        {
+            if (ReferenceEquals(sender, PwdEyeBtn))
+            {
+                _pwdShown = !_pwdShown;
+                SetPlainMode(PwdBox, PwdPlainText, _pwdShown);
+            }
+            else if (ReferenceEquals(sender, KeyPassEyeBtn))
+            {
+                _keyPassShown = !_keyPassShown;
+                SetPlainMode(KeyPassBox, KeyPassPlainText, _keyPassShown);
+            }
+            UpdateEyeUi();
+        }
+
+        private void SetPlainMode(PasswordBox box, TextBox plain, bool show)
+        {
+            _syncingPass = true;
+            plain.Text = box.Password ?? "";
+            _syncingPass = false;
+
+            box.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
+            plain.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            if (show)
+            {
+                plain.Focus();
+                plain.CaretIndex = plain.Text.Length;
+            }
+            else
+            {
+                box.Focus();
+            }
+        }
+
+        private void UpdateEyeUi()
+        {
+            PwdEyeSlash.Visibility = _pwdShown ? Visibility.Collapsed : Visibility.Visible;
+            KeyPassEyeSlash.Visibility = _keyPassShown ? Visibility.Collapsed : Visibility.Visible;
+            PwdEyeBtn.ToolTip = _pwdShown ? Strings.PwdHidePlain : Strings.PwdShowPlain;
+            KeyPassEyeBtn.ToolTip = _keyPassShown ? Strings.PwdHidePlain : Strings.PwdShowPlain;
         }
 
         private static string DefaultPort(bool isSsh) => isSsh ? "22" : "3389";
@@ -81,7 +167,7 @@ namespace LyRDM.Wpf
             var dlg = new Microsoft.Win32.OpenFileDialog
             {
                 Title = Strings.PrivateKeyFile,
-                Filter = "SSH Private Key (*.pem;*.key;id_rsa;id_ed25519)|*.pem;*.key;id_rsa;id_ed25519|All files (*.*)|*.*",
+                Filter = Strings.SshKeyFileFilter,
                 CheckFileExists = true
             };
             if (!string.IsNullOrWhiteSpace(KeyPathBox.Text) && File.Exists(KeyPathBox.Text))
@@ -106,6 +192,68 @@ namespace LyRDM.Wpf
                 Left = area.Left + (area.Width - ActualWidth) / 2;
                 Top = area.Top + (area.Height - ActualHeight) / 2;
             }
+        }
+
+        private bool _testingKeyPass;
+
+        private async void KeyPassTestBtn_Click(object sender, RoutedEventArgs e)
+        {
+            if (_testingKeyPass) return;
+
+            var brushRunning = FindResource("SubTextBrush") as Brush ?? Brushes.Gray;
+            var keyPath = (KeyPathBox.Text ?? "").Trim();
+            var keyPass = KeyPassBox.Password ?? "";
+
+            if (string.IsNullOrWhiteSpace(keyPath) || !File.Exists(keyPath))
+            {
+                SetKeyPassTestStatus(string.Format(Strings.SshMsgKeyFileNotFound, keyPath),
+                    new SolidColorBrush(Color.FromRgb(0xDC, 0x26, 0x26)));
+                return;
+            }
+
+            _testingKeyPass = true;
+            KeyPassTestBtn.IsEnabled = false;
+            SetKeyPassTestStatus(Strings.SshTestRunning, brushRunning);
+
+            try
+            {
+                // 只测本地私钥能否被当前口令解开，不发起任何网络连接
+                string resultMsg = await Task.Run(() =>
+                {
+                    try
+                    {
+                        var probe = string.IsNullOrEmpty(keyPass)
+                            ? new PrivateKeyFile(keyPath)
+                            : new PrivateKeyFile(keyPath, keyPass);
+                        GC.KeepAlive(probe);
+                        return null;
+                    }
+                    catch (Exception ex)
+                    {
+                        return string.Format(Strings.SshTestKeyLocalFailFormat, ex.Message);
+                    }
+                });
+
+                if (resultMsg == null)
+                    SetKeyPassTestStatus(Strings.SshKeyPassTestSuccess,
+                        new SolidColorBrush(Color.FromRgb(0x16, 0xA3, 0x4A)));
+                else
+                    SetKeyPassTestStatus(resultMsg,
+                        new SolidColorBrush(Color.FromRgb(0xDC, 0x26, 0x26)));
+            }
+            finally
+            {
+                _testingKeyPass = false;
+                KeyPassTestBtn.IsEnabled = true;
+            }
+        }
+
+        private void SetKeyPassTestStatus(string text, Brush brush)
+        {
+            if (KeyPassTestStatusText == null) return;
+            KeyPassTestStatusText.Text = text;
+            KeyPassTestStatusText.Foreground = brush;
+            KeyPassTestStatusText.Visibility = string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
         }
 
         private void Cancel_Click(object sender, RoutedEventArgs e)
@@ -148,6 +296,8 @@ namespace LyRDM.Wpf
                 }
             }
             if (useKey) pwd = "";
+            // 私钥口令只在 SSH 私钥认证下保存，并以 DPAPI 密文写入配置；切回密码认证时清空
+            var keyPassEncrypted = useKey ? SecretProtector.Protect(KeyPassBox.Password) : "";
 
             if (string.IsNullOrWhiteSpace(port) || !int.TryParse(port, out _))
             {
@@ -172,6 +322,7 @@ namespace LyRDM.Wpf
                         password = pwd,
                         sshAuthType = sshAuthType,
                         sshKeyPath = keyPath,
+                        sshKeyPass = keyPassEncrypted,
                         remark = remark,
                         confirmConnect = ConfirmBox.IsChecked == true
                     });
@@ -191,6 +342,7 @@ namespace LyRDM.Wpf
                     target.password = pwd;
                     target.sshAuthType = sshAuthType;
                     target.sshKeyPath = keyPath;
+                    target.sshKeyPass = keyPassEncrypted;
                     target.remark = remark;
                     target.confirmConnect = ConfirmBox.IsChecked == true;
                 }

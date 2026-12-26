@@ -32,7 +32,6 @@
   <data name="ConnectConfirmFormat" xml:space="preserve"><value>Are you sure you want to connect to [{0}]?</value></data>
   <data name="DeleteConfirmTitle" xml:space="preserve"><value>Delete Confirmation</value></data>
   <data name="DeleteConfirmFormat" xml:space="preserve"><value>Are you sure you want to delete connection [{0}]? This cannot be undone.</value></data>
-  <data name="SshNotImplemented" xml:space="preserve"><value>SSH connections are not implemented yet.</value></data>
 
   <!-- Connection card -->
   <data name="NoPreview" xml:space="preserve"><value>No preview</value></data>
@@ -61,6 +60,14 @@
   <data name="PrivateKeyFile" xml:space="preserve"><value>Private Key File</value></data>
   <data name="Browse" xml:space="preserve"><value>Browse...</value></data>
   <data name="KeyPathRequired" xml:space="preserve"><value>Please select a valid existing private key file.</value></data>
+  <data name="SshKeyPassLabel" xml:space="preserve"><value>Key Passphrase (Optional)</value></data>
+  <data name="SshKeyPassHint" xml:space="preserve"><value>Unlocks an encrypted private key (passphrase). Leave blank if none; stored encrypted.</value></data>
+  <data name="PwdShowPlain" xml:space="preserve"><value>Show password</value></data>
+  <data name="PwdHidePlain" xml:space="preserve"><value>Hide password</value></data>
+  <data name="SshKeyPassTestTooltip" xml:space="preserve"><value>Test key passphrase (local check only)</value></data>
+  <data name="SshKeyPassTestSuccess" xml:space="preserve"><value>✓ Correct passphrase — private key unlocked</value></data>
+  <data name="SshTestRunning" xml:space="preserve"><value>Checking...</value></data>
+  <data name="SshTestKeyLocalFailFormat" xml:space="preserve"><value>✗ Wrong passphrase or unsupported key format</value></data>
   <data name="Remark" xml:space="preserve"><value>Remarks</value></data>
   <data name="ConfirmBeforeConnect" xml:space="preserve"><value>Ask for confirmation before connecting</value></data>
   <data name="NameRequired" xml:space="preserve"><value>Please enter a connection name.</value></data>
@@ -91,4 +98,51 @@
   <data name="VersionFormat" xml:space="preserve"><value>Version {0}</value></data>
   <data name="SshWindowTitle" xml:space="preserve"><value>SSH Sessions</value></data>
   <data name="SshReconnect" xml:space="preserve"><value>Reconnect</value></data>
+<data name="SshKeyFileFilter" xml:space="preserve"><value>SSH Private Key (*.pem;*.key;id_rsa;id_ed25519)|*.pem;*.key;id_rsa;id_ed25519|All files (*.*)|*.*</value></data>
+<data name="SshMsgWebViewInitFail" xml:space="preserve"><value>[WebView2 initialization failed] {0}</value></data>
+<data name="SshMsgMsgError" xml:space="preserve"><value>[Message handling error] {0}</value></data>
+<data name="SshMsgHostUserEmpty" xml:space="preserve"><value>[Configuration error] Host or username is required.</value></data>
+<data name="SshMsgKeyFileNotFound" xml:space="preserve"><value>[Configuration error] Private key file not found: {0}</value></data>
+<data name="SshMsgKeyPassDecryptFail" xml:space="preserve"><value>[Configuration error] Failed to decrypt the key passphrase (Windows user or PC changed). Please re-enter it in Edit Connection.</value></data>
+<data name="SshMsgConnectingFormat" xml:space="preserve"><value>Connecting to {0}@{1}:{2} ({3})...</value></data>
+<data name="SshMsgConnectFailed" xml:space="preserve"><value>[Connection failed] {0}</value></data>
+<data name="SshMsgSessionClosed" xml:space="preserve"><value>[Session disconnected]</value></data>
+  <data name="SshFileTransfer" xml:space="preserve"><value>File Transfer</value></data>
+  <data name="SshCurrentTargetFormat" xml:space="preserve"><value>Current target: {0}</value></data>
+  <data name="SshTransferFiles" xml:space="preserve"><value>Remote Files</value></data>
+  <data name="SshTransferQueue" xml:space="preserve"><value>Transfer Queue</value></data>
+  <data name="SshColName" xml:space="preserve"><value>Name</value></data>
+  <data name="SshColSize" xml:space="preserve"><value>Size</value></data>
+  <data name="SshColModified" xml:space="preserve"><value>Modified</value></data>
+  <data name="SshUpload" xml:space="preserve"><value>Upload</value></data>
+  <data name="SshDownload" xml:space="preserve"><value>Download</value></data>
+  <data name="SshDirConnecting" xml:space="preserve"><value>Connecting to SFTP...</value></data>
+  <data name="SshDirLoading" xml:space="preserve"><value>Loading directory...</value></data>
+  <data name="SshDirLoadFailedFormat" xml:space="preserve"><value>Failed to load directory: {0}</value></data>
+  <data name="SshDirEmpty" xml:space="preserve"><value>(Empty directory)</value></data>
+  <data name="SshDirUp" xml:space="preserve"><value>Up one level</value></data>
+  <data name="SshDirRefresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="SshDirNoTarget" xml:space="preserve"><value>Select a valid SSH session</value></data>
+  <data name="SshTransferCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="SshTransferStateCanceled" xml:space="preserve"><value>Canceled</value></data>
+  <data name="SshTransferStateFailedFormat" xml:space="preserve"><value>Failed: {0}</value></data>
+  <data name="SshSelectFileFirst" xml:space="preserve"><value>Select a file to download first</value></data>
+  <data name="SshUploadTargetNotReady" xml:space="preserve"><value>Folder is still loading, please try again shortly</value></data>
+  <data name="SshQueueEmpty" xml:space="preserve"><value>No transfer tasks</value></data>
+  <data name="HostKeyTrustTitle" xml:space="preserve"><value>First connection - Verify host fingerprint</value></data>
+  <data name="HostKeyMismatchTitle" xml:space="preserve"><value>Warning: Server host key changed</value></data>
+  <data name="HostKeyFirstBody" xml:space="preserve"><value>This is your first connection to this server. Verify its public key fingerprint. Once saved, future connections will be verified automatically and connect silently when matching.</value></data>
+  <data name="HostKeyMismatchBody" xml:space="preserve"><value>The server fingerprint differs from the saved record! Possible causes: OS reinstallation, SSH service reset, this IP reassigned to another machine, or an active man-in-the-middle attack.</value></data>
+  <data name="HostKeyAddressFormat" xml:space="preserve"><value>Server: {0}</value></data>
+  <data name="HostKeyAlgFormat" xml:space="preserve"><value>Key algorithm: {0}</value></data>
+  <data name="HostKeyOldLabel" xml:space="preserve"><value>Saved fingerprint</value></data>
+  <data name="HostKeyNewLabel" xml:space="preserve"><value>Received fingerprint</value></data>
+  <data name="HostKeyFingerprintLabel" xml:space="preserve"><value>Public key fingerprint (SHA256)</value></data>
+  <data name="HostKeyFirstTip" xml:space="preserve"><value>If you have console access, verify with ssh-keygen -lf on the server. Auto-cancels after 5 minutes of inactivity.</value></data>
+  <data name="HostKeyMismatchTip" xml:space="preserve"><value>For safety, Reject is the default. Only choose update if you confirmed the server key changed legitimately. Auto-rejects after 5 minutes.</value></data>
+  <data name="HostKeyTrustSaveBtn" xml:space="preserve"><value>Trust &amp; Save</value></data>
+  <data name="HostKeyCancelBtn" xml:space="preserve"><value>Cancel</value></data>
+  <data name="HostKeyRejectBtn" xml:space="preserve"><value>Reject</value></data>
+  <data name="HostKeyUpdateBtn" xml:space="preserve"><value>Verified change - Update &amp; Connect</value></data>
+  <data name="SshHostKeyRejectedTip" xml:space="preserve"><value>Connection canceled: server host key was not trusted (click Reconnect to try again)</value></data>
 </root>

@@ -1,4 +1,4 @@
-using System.Resources;
+﻿using System.Resources;
 
 namespace LyRDM.Wpf
 {
@@ -40,7 +40,6 @@ namespace LyRDM.Wpf
         public static string ConnectConfirmFormat => Get(nameof(ConnectConfirmFormat));
         public static string DeleteConfirmTitle => Get(nameof(DeleteConfirmTitle));
         public static string DeleteConfirmFormat => Get(nameof(DeleteConfirmFormat));
-        public static string SshNotImplemented => Get(nameof(SshNotImplemented));
 
         // 连接卡片
         public static string NoPreview => Get(nameof(NoPreview));
@@ -69,6 +68,14 @@ namespace LyRDM.Wpf
         public static string PrivateKeyFile => Get(nameof(PrivateKeyFile));
         public static string Browse => Get(nameof(Browse));
         public static string KeyPathRequired => Get(nameof(KeyPathRequired));
+        public static string SshKeyPassLabel => Get(nameof(SshKeyPassLabel));
+        public static string SshKeyPassHint => Get(nameof(SshKeyPassHint));
+        public static string PwdShowPlain => Get(nameof(PwdShowPlain));
+        public static string PwdHidePlain => Get(nameof(PwdHidePlain));
+        public static string SshKeyPassTestTooltip => Get(nameof(SshKeyPassTestTooltip));
+        public static string SshKeyPassTestSuccess => Get(nameof(SshKeyPassTestSuccess));
+        public static string SshTestRunning => Get(nameof(SshTestRunning));
+        public static string SshTestKeyLocalFailFormat => Get(nameof(SshTestKeyLocalFailFormat));
         public static string Remark => Get(nameof(Remark));
         public static string ConfirmBeforeConnect => Get(nameof(ConfirmBeforeConnect));
         public static string NameRequired => Get(nameof(NameRequired));
@@ -99,5 +106,52 @@ namespace LyRDM.Wpf
         public static string VersionFormat => Get(nameof(VersionFormat));
         public static string SshWindowTitle => Get(nameof(SshWindowTitle));
         public static string SshReconnect => Get(nameof(SshReconnect));
+        public static string SshKeyFileFilter => Get(nameof(SshKeyFileFilter));
+        public static string SshMsgWebViewInitFail => Get(nameof(SshMsgWebViewInitFail));
+        public static string SshMsgMsgError => Get(nameof(SshMsgMsgError));
+        public static string SshMsgHostUserEmpty => Get(nameof(SshMsgHostUserEmpty));
+        public static string SshMsgKeyFileNotFound => Get(nameof(SshMsgKeyFileNotFound));
+        public static string SshMsgKeyPassDecryptFail => Get(nameof(SshMsgKeyPassDecryptFail));
+        public static string SshMsgConnectingFormat => Get(nameof(SshMsgConnectingFormat));
+        public static string SshMsgConnectFailed => Get(nameof(SshMsgConnectFailed));
+        public static string SshMsgSessionClosed => Get(nameof(SshMsgSessionClosed));
+        public static string SshFileTransfer => Get(nameof(SshFileTransfer));
+        public static string SshCurrentTargetFormat => Get(nameof(SshCurrentTargetFormat));
+        public static string SshTransferFiles => Get(nameof(SshTransferFiles));
+        public static string SshTransferQueue => Get(nameof(SshTransferQueue));
+        public static string SshColName => Get(nameof(SshColName));
+        public static string SshColSize => Get(nameof(SshColSize));
+        public static string SshColModified => Get(nameof(SshColModified));
+        public static string SshUpload => Get(nameof(SshUpload));
+        public static string SshDownload => Get(nameof(SshDownload));
+        public static string SshDirConnecting => Get(nameof(SshDirConnecting));
+        public static string SshDirLoading => Get(nameof(SshDirLoading));
+        public static string SshDirLoadFailedFormat => Get(nameof(SshDirLoadFailedFormat));
+        public static string SshDirEmpty => Get(nameof(SshDirEmpty));
+        public static string SshDirUp => Get(nameof(SshDirUp));
+        public static string SshDirRefresh => Get(nameof(SshDirRefresh));
+        public static string SshDirNoTarget => Get(nameof(SshDirNoTarget));
+        public static string SshTransferCancel => Get(nameof(SshTransferCancel));
+        public static string SshTransferStateCanceled => Get(nameof(SshTransferStateCanceled));
+        public static string SshTransferStateFailedFormat => Get(nameof(SshTransferStateFailedFormat));
+        public static string SshSelectFileFirst => Get(nameof(SshSelectFileFirst));
+        public static string SshUploadTargetNotReady => Get(nameof(SshUploadTargetNotReady));
+        public static string SshQueueEmpty => Get(nameof(SshQueueEmpty));
+        public static string HostKeyTrustTitle => Get(nameof(HostKeyTrustTitle));
+        public static string HostKeyMismatchTitle => Get(nameof(HostKeyMismatchTitle));
+        public static string HostKeyFirstBody => Get(nameof(HostKeyFirstBody));
+        public static string HostKeyMismatchBody => Get(nameof(HostKeyMismatchBody));
+        public static string HostKeyAddressFormat => Get(nameof(HostKeyAddressFormat));
+        public static string HostKeyAlgFormat => Get(nameof(HostKeyAlgFormat));
+        public static string HostKeyOldLabel => Get(nameof(HostKeyOldLabel));
+        public static string HostKeyNewLabel => Get(nameof(HostKeyNewLabel));
+        public static string HostKeyFingerprintLabel => Get(nameof(HostKeyFingerprintLabel));
+        public static string HostKeyFirstTip => Get(nameof(HostKeyFirstTip));
+        public static string HostKeyMismatchTip => Get(nameof(HostKeyMismatchTip));
+        public static string HostKeyTrustSaveBtn => Get(nameof(HostKeyTrustSaveBtn));
+        public static string HostKeyCancelBtn => Get(nameof(HostKeyCancelBtn));
+        public static string HostKeyRejectBtn => Get(nameof(HostKeyRejectBtn));
+        public static string HostKeyUpdateBtn => Get(nameof(HostKeyUpdateBtn));
+        public static string SshHostKeyRejectedTip => Get(nameof(SshHostKeyRejectedTip));
     }
 }

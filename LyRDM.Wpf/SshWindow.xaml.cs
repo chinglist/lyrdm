@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
@@ -17,6 +17,42 @@ namespace LyRDM.Wpf
             InitializeComponent();
             SessionTabs.SelectionChanged += SessionTabs_SelectionChanged;
             Closing += SshWindow_Closing;
+            SftpDrawer.CloseRequested += (s, e) => SetDrawerVisible(false);
+        }
+
+        private void FileTransferBtn_Click(object sender, RoutedEventArgs e)
+        {
+            SetDrawerVisible(SftpDrawer.Visibility != Visibility.Visible);
+        }
+
+        private void SetDrawerVisible(bool visible)
+        {
+            SftpDrawer.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+            FileTransferBtn.Background = new SolidColorBrush(Color.FromRgb(
+                visible ? (byte)0xEF : (byte)0xFF,
+                visible ? (byte)0xF6 : (byte)0xFF,
+                visible ? (byte)0xFF : (byte)0xFF));
+            FileTransferBtn.BorderBrush = new SolidColorBrush(Color.FromRgb(
+                visible ? (byte)0x2F : (byte)0xBF,
+                visible ? (byte)0x6B : (byte)0xDB,
+                visible ? (byte)0xFF : (byte)0xFE));
+            FileTransferBtn.FontWeight = visible ? FontWeights.SemiBold : FontWeights.Normal;
+            UpdateDrawerTarget();
+        }
+
+        private void UpdateDrawerTarget()
+        {
+            if (SftpDrawer == null) return;
+            string name = null;
+            ConfigModel.Items item = null;
+            if (SessionTabs.SelectedItem is TabItem t)
+            {
+                if (t.Header is StackPanel sp && sp.Children.Count > 0 && sp.Children[0] is TextBlock tb)
+                    name = tb.Text;
+                if (t.Content is SshTerminalControl ctrl)
+                    item = ctrl.CurrentItem;
+            }
+            SftpDrawer.SetTargetSession(name, item);
         }
 
         public void Connect(ConfigModel.Items item)
@@ -93,6 +129,7 @@ namespace LyRDM.Wpf
             }
 
             // 所有标签关完时自动收起窗口，下次点连接再重新打开
+            SftpDrawer?.ReleaseSession(id);
             if (SessionTabs.Items.Count == 0 && IsLoaded)
                 Close();
         }
@@ -101,10 +138,12 @@ namespace LyRDM.Wpf
         {
             if (SessionTabs.SelectedItem is TabItem t && t.Content is SshTerminalControl ctrl)
                 ctrl.FocusTerminal();
+            UpdateDrawerTarget();
         }
 
         private void SshWindow_Closing(object sender, System.ComponentModel.CancelEventArgs e)
-        {
+        {            SftpDrawer?.DisposePanel();
+
             foreach (var ctrl in _sessions.Values)
             {
                 try { ctrl.DisposeSession(); } catch { }

@@ -34,6 +34,9 @@ namespace LyRDM.Wpf
             // SSH 私钥文件在本地的路径（仅 sshAuthType == key 时使用）
             public string sshKeyPath { get; set; }
 
+            // SSH 私钥口令（Passphrase）的 DPAPI 密文 Base64（CurrentUser），未设置为空串，禁止明文保存
+            public string sshKeyPass { get; set; } = "";
+
             public string remark { get; set; }
 
             // 连接项桌面缩略图路径（相对路径相对程序目录）

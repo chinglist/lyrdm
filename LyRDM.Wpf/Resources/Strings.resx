@@ -32,7 +32,6 @@
   <data name="ConnectConfirmFormat" xml:space="preserve"><value>您确认要连接 [{0}] 吗？</value></data>
   <data name="DeleteConfirmTitle" xml:space="preserve"><value>删除确认</value></data>
   <data name="DeleteConfirmFormat" xml:space="preserve"><value>确定要删除连接 [{0}] 吗？此操作不可恢复。</value></data>
-  <data name="SshNotImplemented" xml:space="preserve"><value>SSH 连接功能尚未实现。</value></data>
 
   <!-- 连接卡片 -->
   <data name="NoPreview" xml:space="preserve"><value>暂无预览</value></data>
@@ -61,6 +60,14 @@
   <data name="PrivateKeyFile" xml:space="preserve"><value>私钥文件</value></data>
   <data name="Browse" xml:space="preserve"><value>浏览...</value></data>
   <data name="KeyPathRequired" xml:space="preserve"><value>请选择有效的私钥文件（文件需存在）。</value></data>
+  <data name="SshKeyPassLabel" xml:space="preserve"><value>私钥口令（可选）</value></data>
+  <data name="SshKeyPassHint" xml:space="preserve"><value>用于解锁加密私钥（Passphrase）；未设口令请留空，口令会加密保存。</value></data>
+  <data name="PwdShowPlain" xml:space="preserve"><value>显示明文</value></data>
+  <data name="PwdHidePlain" xml:space="preserve"><value>隐藏明文</value></data>
+  <data name="SshKeyPassTestTooltip" xml:space="preserve"><value>测试私钥口令（仅本地校验）</value></data>
+  <data name="SshKeyPassTestSuccess" xml:space="preserve"><value>✓ 口令正确，私钥已成功解锁</value></data>
+  <data name="SshTestRunning" xml:space="preserve"><value>正在校验...</value></data>
+  <data name="SshTestKeyLocalFailFormat" xml:space="preserve"><value>✗ 口令不匹配或私钥格式不支持</value></data>
   <data name="Remark" xml:space="preserve"><value>备注</value></data>
   <data name="ConfirmBeforeConnect" xml:space="preserve"><value>连接前需要确认</value></data>
   <data name="NameRequired" xml:space="preserve"><value>请填写连接名称。</value></data>
@@ -91,4 +98,51 @@
   <data name="VersionFormat" xml:space="preserve"><value>版本 {0}</value></data>
   <data name="SshWindowTitle" xml:space="preserve"><value>SSH 会话</value></data>
   <data name="SshReconnect" xml:space="preserve"><value>重新连接</value></data>
+<data name="SshKeyFileFilter" xml:space="preserve"><value>SSH 私钥 (*.pem;*.key;id_rsa;id_ed25519)|*.pem;*.key;id_rsa;id_ed25519|所有文件 (*.*)|*.*</value></data>
+<data name="SshMsgWebViewInitFail" xml:space="preserve"><value>[WebView2 初始化失败] {0}</value></data>
+<data name="SshMsgMsgError" xml:space="preserve"><value>[消息处理异常] {0}</value></data>
+<data name="SshMsgHostUserEmpty" xml:space="preserve"><value>[配置错误] 主机或用户名不能为空。</value></data>
+<data name="SshMsgKeyFileNotFound" xml:space="preserve"><value>[配置错误] 私钥文件不存在：{0}</value></data>
+<data name="SshMsgKeyPassDecryptFail" xml:space="preserve"><value>[配置错误] 私钥口令解密失败（可能更换了 Windows 用户或电脑），请编辑连接重新输入口令。</value></data>
+<data name="SshMsgConnectingFormat" xml:space="preserve"><value>正在连接 {0}@{1}:{2}（{3}）...</value></data>
+<data name="SshMsgConnectFailed" xml:space="preserve"><value>[连接失败] {0}</value></data>
+<data name="SshMsgSessionClosed" xml:space="preserve"><value>[会话已断开]</value></data>
+  <data name="SshFileTransfer" xml:space="preserve"><value>文件传输</value></data>
+  <data name="SshCurrentTargetFormat" xml:space="preserve"><value>当前目标：{0}</value></data>
+  <data name="SshTransferFiles" xml:space="preserve"><value>远程文件</value></data>
+  <data name="SshTransferQueue" xml:space="preserve"><value>传输队列</value></data>
+  <data name="SshColName" xml:space="preserve"><value>名称</value></data>
+  <data name="SshColSize" xml:space="preserve"><value>大小</value></data>
+  <data name="SshColModified" xml:space="preserve"><value>修改时间</value></data>
+  <data name="SshUpload" xml:space="preserve"><value>上传</value></data>
+  <data name="SshDownload" xml:space="preserve"><value>下载</value></data>
+  <data name="SshDirConnecting" xml:space="preserve"><value>正在连接 SFTP...</value></data>
+  <data name="SshDirLoading" xml:space="preserve"><value>正在加载目录...</value></data>
+  <data name="SshDirLoadFailedFormat" xml:space="preserve"><value>目录加载失败：{0}</value></data>
+  <data name="SshDirEmpty" xml:space="preserve"><value>（空目录）</value></data>
+  <data name="SshDirUp" xml:space="preserve"><value>上级目录</value></data>
+  <data name="SshDirRefresh" xml:space="preserve"><value>刷新</value></data>
+  <data name="SshDirNoTarget" xml:space="preserve"><value>请选择一个有效的 SSH 会话</value></data>
+  <data name="SshTransferCancel" xml:space="preserve"><value>取消</value></data>
+  <data name="SshTransferStateCanceled" xml:space="preserve"><value>已取消</value></data>
+  <data name="SshTransferStateFailedFormat" xml:space="preserve"><value>失败：{0}</value></data>
+  <data name="SshSelectFileFirst" xml:space="preserve"><value>请先选中一个要下载的文件</value></data>
+  <data name="SshUploadTargetNotReady" xml:space="preserve"><value>目录尚未加载完成，请稍候再试</value></data>
+  <data name="SshQueueEmpty" xml:space="preserve"><value>暂无传输任务</value></data>
+  <data name="HostKeyTrustTitle" xml:space="preserve"><value>首次连接 - 确认服务器指纹</value></data>
+  <data name="HostKeyMismatchTitle" xml:space="preserve"><value>警告：服务器指纹已变更</value></data>
+  <data name="HostKeyFirstBody" xml:space="preserve"><value>这是第一次连接到该服务器，请确认它的公钥指纹。确认保存后，以后连接会自动核对，指纹一致将不再弹出此提示。</value></data>
+  <data name="HostKeyMismatchBody" xml:space="preserve"><value>本次收到的指纹与本地保存的不一致！可能是服务器重装了系统、重置了 SSH 服务、该 IP 被分配给了别的机器，也可能是连接遭到了中间人劫持。</value></data>
+  <data name="HostKeyAddressFormat" xml:space="preserve"><value>服务器地址：{0}</value></data>
+  <data name="HostKeyAlgFormat" xml:space="preserve"><value>密钥算法：{0}</value></data>
+  <data name="HostKeyOldLabel" xml:space="preserve"><value>本地保存的指纹</value></data>
+  <data name="HostKeyNewLabel" xml:space="preserve"><value>本次收到的指纹</value></data>
+  <data name="HostKeyFingerprintLabel" xml:space="preserve"><value>公钥指纹（SHA256）</value></data>
+  <data name="HostKeyFirstTip" xml:space="preserve"><value>如果服务器就在你手边，可登录服务器控制台执行 ssh-keygen -lf 查看指纹核对。5 分钟无操作将自动取消。</value></data>
+  <data name="HostKeyMismatchTip" xml:space="preserve"><value>安全起见默认拒绝连接。只有当你确认服务器确实更换过系统或密钥时，才选择“更新指纹并继续”。5 分钟无操作将自动拒绝。</value></data>
+  <data name="HostKeyTrustSaveBtn" xml:space="preserve"><value>信任并保存</value></data>
+  <data name="HostKeyCancelBtn" xml:space="preserve"><value>取消连接</value></data>
+  <data name="HostKeyRejectBtn" xml:space="preserve"><value>拒绝连接</value></data>
+  <data name="HostKeyUpdateBtn" xml:space="preserve"><value>已核实换机，更新指纹并继续</value></data>
+  <data name="SshHostKeyRejectedTip" xml:space="preserve"><value>连接已取消：服务器指纹未获信任（可点击重连再次尝试）</value></data>
 </root>

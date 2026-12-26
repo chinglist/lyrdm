@@ -117,7 +117,7 @@ namespace LyRDM.Wpf
             host.LayoutUpdated += layoutHandler;
             host.LayoutUpdated += (s, e) =>
             {
-                if (_clients.TryGetValue(item.id, out var current) && current.Connected == 2)
+                if (_clients.TryGetValue(item.id, out var current) && current.Connected == 1)
                     UpdateSessionResolution(item.id);
             };
             host.Dispatcher.BeginInvoke(new Action(() => layoutHandler(host, EventArgs.Empty)), DispatcherPriority.Loaded);
@@ -277,7 +277,7 @@ namespace LyRDM.Wpf
         {
             if (!_clients.TryGetValue(id, out var rdp)) return;
             if (!_hosts.TryGetValue(id, out var host)) return;
-            if (rdp.Connected != 2) return;
+            if (rdp.Connected != 1) return;
 
             var size = GetRdpClientSize(host);
             if (!force && _lastAppliedSizes.TryGetValue(id, out var last) && last == size) return;
@@ -519,7 +519,7 @@ namespace LyRDM.Wpf
         {
             if (_clients.TryGetValue(id, out var rdp))
             {
-                try { if (rdp.Connected == 2) rdp.Disconnect(); } catch { }
+                try { if (rdp.Connected == 1) rdp.Disconnect(); } catch { }
                 _clients.Remove(id);
             }
             _items.Remove(id);
@@ -541,7 +541,7 @@ namespace LyRDM.Wpf
         {
             foreach (var rdp in _clients.Values)
             {
-                try { if (rdp.Connected == 2) rdp.Disconnect(); } catch { }
+                try { if (rdp.Connected == 1) rdp.Disconnect(); } catch { }
             }
             foreach (var pop in _popouts.Values)
             {

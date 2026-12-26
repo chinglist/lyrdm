@@ -15,9 +15,9 @@ using System.Windows;
 
 [assembly: Guid("2d5e6f70-3a1b-4c2d-9e8f-1a2b3c4d5e6f")]
 
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
-[assembly: AssemblyInformationalVersion("1.0.0")]
+[assembly: AssemblyVersion("2.0.0.0")]
+[assembly: AssemblyFileVersion("2.0.0.0")]
+[assembly: AssemblyInformationalVersion("2.0")]
 
 [assembly: ThemeInfo(
     ResourceDictionaryLocation.None,

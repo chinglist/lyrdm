@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:LyRDM.Wpf"
         Title="{x:Static local:Strings.NewConnectionTitle}"
-        Height="708" Width="430"
+        Height="748" Width="430"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
         Background="{StaticResource BgBrush}"
@@ -135,7 +135,18 @@
                     <!-- 密码区：RDP 始终显示；SSH 选择密码认证时显示 -->
                     <StackPanel x:Name="PasswordPanel">
                         <TextBlock Text="{x:Static local:Strings.Password}" Style="{StaticResource FieldLabel}"/>
-                        <PasswordBox x:Name="PwdBox" Style="{StaticResource FieldPassword}" Margin="0,0,0,14"/>
+                        <Grid Margin="0,0,0,14">
+                            <PasswordBox x:Name="PwdBox" Style="{StaticResource FieldPassword}" Padding="10,4,36,4"/>
+                            <TextBox x:Name="PwdPlainText" Style="{StaticResource FieldBox}" Padding="10,4,36,4" Visibility="Collapsed"/>
+                            <Button x:Name="PwdEyeBtn" Style="{StaticResource EyeToggleButton}" HorizontalAlignment="Right"
+                                    VerticalAlignment="Center" Margin="0,0,4,0" Click="PasswordEye_Click">
+                                <Grid Width="16" Height="16">
+                                    <Path Data="M1.5,8 C4.5,3.5 11.5,3.5 14.5,8 C11.5,12.5 4.5,12.5 1.5,8 Z" Stroke="#64748B" StrokeThickness="1.3" Fill="Transparent" Stretch="Uniform"/>
+                                    <Ellipse Width="4" Height="4" Fill="#64748B"/>
+                                    <Path x:Name="PwdEyeSlash" Data="M2,2 L14,14" Stroke="#64748B" StrokeThickness="1.5" Stretch="Uniform"/>
+                                </Grid>
+                            </Button>
+                        </Grid>
                     </StackPanel>
 
                     <!-- 私钥区：SSH 选择私钥登录时替换密码区 -->
@@ -151,6 +162,35 @@
                                     Style="{StaticResource GhostButton}" Margin="8,0,0,0" Padding="14,0"
                                     Click="BrowseKeyBtn_Click"/>
                         </Grid>
+
+                        <TextBlock Text="{x:Static local:Strings.SshKeyPassLabel}" Style="{StaticResource FieldLabel}"/>
+                        <Grid Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid Grid.Column="0">
+                                <PasswordBox x:Name="KeyPassBox" Style="{StaticResource FieldPassword}" Padding="10,4,36,4" Margin="0"/>
+                                <TextBox x:Name="KeyPassPlainText" Style="{StaticResource FieldBox}" Padding="10,4,36,4" Margin="0" Visibility="Collapsed"/>
+                                <Button x:Name="KeyPassEyeBtn" Style="{StaticResource EyeToggleButton}" HorizontalAlignment="Right"
+                                        VerticalAlignment="Center" Margin="0,0,4,0" Click="PasswordEye_Click">
+                                    <Grid Width="16" Height="16">
+                                        <Path Data="M1.5,8 C4.5,3.5 11.5,3.5 14.5,8 C11.5,12.5 4.5,12.5 1.5,8 Z" Stroke="#64748B" StrokeThickness="1.3" Fill="Transparent" Stretch="Uniform"/>
+                                        <Ellipse Width="4" Height="4" Fill="#64748B"/>
+                                        <Path x:Name="KeyPassEyeSlash" Data="M2,2 L14,14" Stroke="#64748B" StrokeThickness="1.5" Stretch="Uniform"/>
+                                    </Grid>
+                                </Button>
+                            </Grid>
+                            <Button x:Name="KeyPassTestBtn" Grid.Column="1" Width="36" Margin="8,0,0,0" Padding="0"
+                                    Style="{StaticResource GhostButton}" ToolTip="{x:Static local:Strings.SshKeyPassTestTooltip}"
+                                    Cursor="Hand" Click="KeyPassTestBtn_Click">
+                                <Path Data="M13,2 L3,14 L12,14 L11,22 L21,10 L12,10 Z" Fill="#475569" Width="14" Height="14" Stretch="Uniform"/>
+                            </Button>
+                        </Grid>
+                        <TextBlock Text="{x:Static local:Strings.SshKeyPassHint}" FontSize="11"
+                                   Foreground="{StaticResource SubTextBrush}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                        <TextBlock x:Name="KeyPassTestStatusText" FontSize="11" TextWrapping="Wrap"
+                                   Margin="0,0,0,10" Visibility="Collapsed"/>
                     </StackPanel>
 
                     <TextBlock Text="{x:Static local:Strings.Remark}" Style="{StaticResource FieldLabel}"/>
