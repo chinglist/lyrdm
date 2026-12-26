@@ -136,7 +136,9 @@
             <!-- 主区域 -->
             <Grid Grid.Row="3" Margin="10,0,10,0">
                 <!-- 远程文件视图 -->
-                <Grid x:Name="FilesView">
+                <Grid x:Name="FilesView" AllowDrop="True"
+                      DragEnter="FilesView_DragOver" DragOver="FilesView_DragOver"
+                      DragLeave="FilesView_DragLeave" Drop="FilesView_Drop">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
@@ -179,8 +181,12 @@
 
                     <!-- 真实远程文件列表 -->
                     <ListBox x:Name="FileListBox" Grid.Row="3" Background="Transparent" BorderThickness="0"
-                             ItemContainerStyle="{StaticResource FileListItem}" SelectionMode="Single"
-                             MouseDoubleClick="FileListBox_MouseDoubleClick">
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             ItemContainerStyle="{StaticResource FileListItem}" SelectionMode="Extended"
+                             MouseDoubleClick="FileListBox_MouseDoubleClick"
+                             PreviewMouseLeftButtonDown="FileListBox_PreviewMouseLeftButtonDown"
+                             PreviewMouseMove="FileListBox_PreviewMouseMove"
+                             PreviewMouseLeftButtonUp="FileListBox_PreviewMouseLeftButtonUp">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <Grid>
@@ -196,6 +202,17 @@
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
+
+                    <!-- 拖拽上传悬停提示层：IsHitTestVisible=False 绝不挡住鼠标落点判断 -->
+                    <Border x:Name="UploadDropHint" Grid.Row="0" Grid.RowSpan="4" Panel.ZIndex="20"
+                            IsHitTestVisible="False" Visibility="Collapsed"
+                            Background="#E0EBFF" BorderBrush="#2F6BFF" BorderThickness="2" CornerRadius="8">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16">
+                            <TextBlock Text="⇪" FontSize="34" Foreground="#2F6BFF" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                            <TextBlock x:Name="UploadDropHintText" FontSize="14" FontWeight="SemiBold"
+                                       Foreground="#1D4ED8" TextWrapping="Wrap" TextAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
                 </Grid>
 
                 <!-- 传输队列视图（动态真实任务列表） -->

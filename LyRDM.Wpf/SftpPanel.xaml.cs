@@ -75,6 +75,7 @@ namespace LyRDM.Wpf
         public string Title { get; set; }
         public string SizeText { get; set; }
         public string ModifiedText { get; set; }
+        public long Length { get; set; }
     }
 
     /// <summary>
@@ -106,6 +107,11 @@ namespace LyRDM.Wpf
         private readonly ObservableCollection<SftpTransferTask> _transferTasks = new ObservableCollection<SftpTransferTask>();
         private static readonly Brush ActiveBrush = new SolidColorBrush(Color.FromRgb(0x2F, 0x6B, 0xFF));
         private static readonly Brush DoneBrush = new SolidColorBrush(Color.FromRgb(0x10, 0xB9, 0x81));
+
+        private Point _dragStartPoint;
+        private SftpFileEntry _dragEntry;
+        private bool _dragOutPreparing;
+        private bool _preserveSelectionOnMouseUp;
 
         public SftpPanel()
         {
@@ -198,6 +204,7 @@ namespace LyRDM.Wpf
             var showFiles = FilesRadio.IsChecked == true;
             FilesView.Visibility = showFiles ? Visibility.Visible : Visibility.Collapsed;
             QueueView.Visibility = showFiles ? Visibility.Collapsed : Visibility.Visible;
+            if (!showFiles) HideUploadHint();
         }
         private void UploadBtn_Click(object sender, RoutedEventArgs e)
         {
@@ -241,12 +248,23 @@ namespace LyRDM.Wpf
 
         public List<SftpTransferTask> StartUploadTasks(IEnumerable<string> localFiles, string remoteDir, ConfigModel.Items item)
         {
-            var result = new List<SftpTransferTask>();
-            if (item == null || string.IsNullOrWhiteSpace(remoteDir) || localFiles == null) return result;
+            var pairs = new List<KeyValuePair<string, string>>();
+            if (localFiles != null)
+                foreach (var local in localFiles)
+                    if (!string.IsNullOrWhiteSpace(local)) pairs.Add(new KeyValuePair<string, string>(local, remoteDir));
+            return StartUploadPairs(pairs, item);
+        }
 
-            foreach (var local in localFiles)
+        public List<SftpTransferTask> StartUploadPairs(IEnumerable<KeyValuePair<string, string>> localRemotePairs, ConfigModel.Items item)
+        {
+            var result = new List<SftpTransferTask>();
+            if (item == null || localRemotePairs == null) return result;
+
+            foreach (var pair in localRemotePairs)
             {
-                if (string.IsNullOrWhiteSpace(local) || !File.Exists(local)) continue;
+                string local = pair.Key;
+                string remoteDir = pair.Value;
+                if (string.IsNullOrWhiteSpace(local) || string.IsNullOrWhiteSpace(remoteDir) || !File.Exists(local)) continue;
                 string fileName = Path.GetFileName(local);
                 string remotePath = CombinePath(remoteDir, fileName);
                 var task = new SftpTransferTask
@@ -270,6 +288,11 @@ namespace LyRDM.Wpf
         }
 
         public SftpTransferTask StartDownloadTask(string remoteName, string remotePath, string localSavePath, ConfigModel.Items item)
+        {
+            return EnqueueDownloadTask(remoteName, remotePath, localSavePath, item);
+        }
+
+        private SftpTransferTask EnqueueDownloadTask(string remoteName, string remotePath, string localSavePath, ConfigModel.Items item)
         {
             if (item == null || string.IsNullOrWhiteSpace(remotePath) || string.IsNullOrWhiteSpace(localSavePath)) return null;
 
@@ -332,6 +355,7 @@ namespace LyRDM.Wpf
         {
             if (task.IsUpload)
             {
+                EnsureRemoteDirCore(sftp, task.RemoteDir);
                 long total = new FileInfo(task.LocalPath).Length;
                 using (var src = File.OpenRead(task.LocalPath))
                 using (var dst = sftp.Open(task.RemotePath, FileMode.Create, FileAccess.Write))
@@ -339,10 +363,32 @@ namespace LyRDM.Wpf
             }
             else
             {
+                string parentDir = Path.GetDirectoryName(task.LocalPath);
+                if (!string.IsNullOrWhiteSpace(parentDir)) Directory.CreateDirectory(parentDir);
                 long total = sftp.Get(task.RemotePath).Length;
                 using (var src = sftp.OpenRead(task.RemotePath))
                 using (var dst = File.Create(task.LocalPath))
                     CopyStreamWithProgress(src, dst, total, task, token);
+            }
+        }
+
+        // 上传文件夹时远端子目录可能尚未创建：逐级补齐，并发创建撞车时复查已是目录即算成功
+        private static void EnsureRemoteDirCore(SftpClient sftp, string remoteDir)
+        {
+            if (string.IsNullOrWhiteSpace(remoteDir)) return;
+            string normalized = remoteDir.Replace('\\', '/');
+            bool absolute = normalized.StartsWith("/");
+            string current = absolute ? "/" : "";
+            foreach (var seg in normalized.Split(new[] { '/' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                current = (current == "/" ? "/" : current + "/") + seg;
+                if (current == "/" || current == ".") continue;
+                if (sftp.Exists(current)) continue;
+                try { sftp.CreateDirectory(current); }
+                catch
+                {
+                    if (!sftp.Exists(current)) throw;
+                }
             }
         }
 
@@ -576,7 +622,7 @@ namespace LyRDM.Wpf
                 list.Add(new SftpFileEntry
                 {
                     Name = "..", IsParent = true, IsDirectory = true,
-                    Title = "📁  ..", SizeText = "--", ModifiedText = "--"
+                    Title = "📁  ..", SizeText = "--", ModifiedText = "--", Length = -1
                 });
             }
 
@@ -594,7 +640,8 @@ namespace LyRDM.Wpf
                     IsParent = false,
                     Title = (f.IsDirectory ? "📁  " : "📄  ") + f.Name,
                     SizeText = f.IsDirectory ? "--" : FormatSize(f.Length),
-                    ModifiedText = f.LastWriteTime.ToString("MM-dd HH:mm")
+                    ModifiedText = f.LastWriteTime.ToString("MM-dd HH:mm"),
+                    Length = f.Length
                 });
             }
 
@@ -670,6 +717,261 @@ namespace LyRDM.Wpf
                 NavigateToAsync(GetParentPath(_currentPath));
             else if (entry.IsDirectory)
                 NavigateToAsync(CombinePath(_currentPath, entry.Name));
+        }
+
+        // 纯逻辑：把拖入的本地文件/文件夹展开为 (本地文件路径, 目标远程目录) 对，保留文件夹内部相对目录结构
+        public static List<KeyValuePair<string, string>> BuildUploadPairs(IEnumerable<string> droppedPaths, string baseRemoteDir)
+        {
+            var pairs = new List<KeyValuePair<string, string>>();
+            if (droppedPaths == null || string.IsNullOrWhiteSpace(baseRemoteDir)) return pairs;
+
+            foreach (var raw in droppedPaths)
+            {
+                if (string.IsNullOrWhiteSpace(raw)) continue;
+                string path = raw.Trim();
+                if (File.Exists(path))
+                {
+                    pairs.Add(new KeyValuePair<string, string>(path, baseRemoteDir));
+                }
+                else if (Directory.Exists(path))
+                {
+                    string rootFull = Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                    string folderName = new DirectoryInfo(rootFull).Name;
+                    if (string.IsNullOrWhiteSpace(folderName)) folderName = "folder";
+                    string remoteRoot = CombinePath(baseRemoteDir, folderName);
+                    var files = new List<string>();
+                    CollectLocalFiles(rootFull, files);
+                    foreach (var f in files)
+                    {
+                        string parent = Path.GetDirectoryName(f) ?? rootFull;
+                        string rel = parent.Length >= rootFull.Length
+                            ? parent.Substring(rootFull.Length).TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Replace('\\', '/')
+                            : "";
+                        string remoteDirForFile = string.IsNullOrEmpty(rel) ? remoteRoot : CombinePath(remoteRoot, rel);
+                        pairs.Add(new KeyValuePair<string, string>(f, remoteDirForFile));
+                    }
+                }
+            }
+            return pairs;
+        }
+
+        private static void CollectLocalFiles(string dir, List<string> result)
+        {
+            try
+            {
+                foreach (var f in Directory.EnumerateFiles(dir)) result.Add(f);
+            }
+            catch { }
+            try
+            {
+                foreach (var sub in Directory.EnumerateDirectories(dir)) CollectLocalFiles(sub, result);
+            }
+            catch { }
+        }
+
+        public List<SftpTransferTask> UploadDroppedPaths(IEnumerable<string> droppedPaths, string remoteDir, ConfigModel.Items item)
+        {
+            var result = new List<SftpTransferTask>();
+            if (_isClosing || item == null || string.IsNullOrWhiteSpace(remoteDir)) return result;
+
+            var pairs = BuildUploadPairs(droppedPaths, remoteDir);
+            if (pairs.Count == 0)
+            {
+                SetStatus(Strings.SshDropNoFiles, true);
+                return result;
+            }
+
+            result = StartUploadPairs(pairs, item);
+            if (result.Count > 0) QueueRadio.IsChecked = true;
+            return result;
+        }
+
+        // ---- 拖拽交互事件（UI 线程） ----
+
+        private SftpFileEntry GetEntryAtPoint(Point posInList)
+        {
+            DependencyObject current = FileListBox.InputHitTest(posInList) as DependencyObject;
+            while (current != null)
+            {
+                if (current is ListBoxItem lbi) return lbi.DataContext as SftpFileEntry;
+                current = VisualTreeHelper.GetParent(current);
+            }
+            return null;
+        }
+
+        private string ResolveDropUploadDir(SftpFileEntry hovered)
+        {
+            if (hovered != null && hovered.IsDirectory && !hovered.IsParent && _currentPath != null)
+                return CombinePath(_currentPath, hovered.Name);
+            return _currentPath;
+        }
+
+        private void FileListBox_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            _dragStartPoint = e.GetPosition(this);
+            _dragEntry = GetEntryAtPoint(e.GetPosition(FileListBox));
+            _preserveSelectionOnMouseUp = false;
+            // 已多选状态下按在选中项上：按下阶段先不取消其它选中项，方便整组拖出
+            if (_dragEntry != null && !_dragEntry.IsParent && !_dragEntry.IsDirectory &&
+                FileListBox.SelectedItems.Count > 1 && FileListBox.SelectedItems.Contains(_dragEntry))
+            {
+                _preserveSelectionOnMouseUp = true;
+                e.Handled = true;
+            }
+        }
+
+        private void FileListBox_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            if (_preserveSelectionOnMouseUp && _dragEntry != null)
+            {
+                FileListBox.SelectedItems.Clear();
+                FileListBox.SelectedItems.Add(_dragEntry);
+            }
+            _preserveSelectionOnMouseUp = false;
+            _dragEntry = null;
+        }
+
+        private void FileListBox_PreviewMouseMove(object sender, MouseEventArgs e)
+        {
+            if (_dragEntry == null || _dragEntry.IsParent || _dragOutPreparing || e.LeftButton != MouseButtonState.Pressed) return;
+            Point now = e.GetPosition(this);
+            Vector diff = Point.Subtract(now, _dragStartPoint);
+            if (Math.Abs(diff.X) < SystemParameters.MinimumHorizontalDragDistance &&
+                Math.Abs(diff.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+
+            var entry = _dragEntry;
+            _dragEntry = null;
+            _preserveSelectionOnMouseUp = false;
+            if (_targetItem == null || string.IsNullOrWhiteSpace(_currentPath)) return;
+
+            if (entry.IsDirectory)
+            {
+                SetStatus(Strings.SshDragOutDirTip, false);
+                return;
+            }
+
+            var chosen = new List<SftpFileEntry>();
+            foreach (SftpFileEntry sel in FileListBox.SelectedItems)
+                if (sel != null && !sel.IsParent && !sel.IsDirectory) chosen.Add(sel);
+            if (chosen.Count == 0 || !chosen.Contains(entry)) chosen = new List<SftpFileEntry> { entry };
+
+            Mouse.Capture(null);
+            var target = _targetItem;
+            string dir = _currentPath;
+            _ = PrepareAndDragOutAsync(target, dir, chosen);
+        }
+
+        private static string SanitizeLocalFileName(string name)
+        {
+            string n = name ?? "file";
+            foreach (char c in Path.GetInvalidFileNameChars()) n = n.Replace(c, '_');
+            return n.Length > 200 ? n.Substring(0, 200) : n;
+        }
+
+        private async Task PrepareAndDragOutAsync(ConfigModel.Items target, string remoteDir, List<SftpFileEntry> chosen)
+        {
+            _dragOutPreparing = true;
+            string cacheRoot = Path.Combine(Path.GetTempPath(), "LyRDM_DragCache");
+            string tempDir = Path.Combine(cacheRoot, Guid.NewGuid().ToString("N"));
+            SetStatus(Strings.SshDragPreparing, false);
+            try
+            {
+                CleanupOldDragCacheDirs(cacheRoot);
+                List<string> localPaths = await Task.Run(() =>
+                {
+                    var result = new List<string>();
+                    Directory.CreateDirectory(tempDir);
+                    SftpClient sftp = SshClientFactory.CreateSftpClient(target);
+                    try
+                    {
+                        sftp.Connect();
+                        foreach (var f in chosen)
+                        {
+                            string lp = Path.Combine(tempDir, SanitizeLocalFileName(f.Name));
+                            using (var src = sftp.OpenRead(CombinePath(remoteDir, f.Name)))
+                            using (var dst = File.Create(lp))
+                            {
+                                byte[] buf = new byte[64 * 1024];
+                                int r;
+                                while ((r = src.Read(buf, 0, buf.Length)) > 0) dst.Write(buf, 0, r);
+                            }
+                            result.Add(lp);
+                        }
+                    }
+                    finally
+                    {
+                        try { if (sftp.IsConnected) sftp.Disconnect(); } catch { }
+                        try { sftp.Dispose(); } catch { }
+                    }
+                    return result;
+                });
+
+                if (localPaths.Count == 0 || localPaths.Any(p => !File.Exists(p))) return;
+                DirStatusText.Visibility = Visibility.Collapsed;
+
+                var dataObj = new DataObject();
+                dataObj.SetData(DataFormats.FileDrop, localPaths.ToArray());
+                DragDrop.DoDragDrop(FileListBox, dataObj, DragDropEffects.Copy);
+            }
+            catch (Exception ex)
+            {
+                SetStatus(ex.Message, true);
+            }
+            finally
+            {
+                _dragOutPreparing = false;
+            }
+        }
+
+        private static void CleanupOldDragCacheDirs(string cacheRoot)
+        {
+            try
+            {
+                if (!Directory.Exists(cacheRoot)) return;
+                DateTime cutoff = DateTime.Now.AddMinutes(-30);
+                foreach (var dir in Directory.GetDirectories(cacheRoot))
+                {
+                    try { if (Directory.GetLastWriteTime(dir) < cutoff) Directory.Delete(dir, true); } catch { }
+                }
+            }
+            catch { }
+        }
+        private void FilesView_DragOver(object sender, DragEventArgs e)
+        {
+            e.Handled = true;
+            if (!e.Data.GetDataPresent(DataFormats.FileDrop) || _targetItem == null || string.IsNullOrWhiteSpace(_currentPath))
+            {
+                e.Effects = DragDropEffects.None;
+                HideUploadHint();
+                return;
+            }
+
+            var hovered = GetEntryAtPoint(e.GetPosition(FileListBox));
+            string targetDir = ResolveDropUploadDir(hovered);
+            UploadDropHintText.Text = string.Format(Strings.SshDropUploadHintFormat, targetDir);
+            UploadDropHint.Visibility = Visibility.Visible;
+            e.Effects = DragDropEffects.Copy;
+        }
+
+        private void FilesView_DragLeave(object sender, DragEventArgs e)
+        {
+            HideUploadHint();
+        }
+
+        private void FilesView_Drop(object sender, DragEventArgs e)
+        {
+            e.Handled = true;
+            var hovered = GetEntryAtPoint(e.GetPosition(FileListBox));
+            string targetDir = ResolveDropUploadDir(hovered);
+            HideUploadHint();
+            var paths = e.Data.GetData(DataFormats.FileDrop) as string[];
+            if (paths != null && paths.Length > 0)
+                UploadDroppedPaths(paths, targetDir, _targetItem);
+        }
+
+        private void HideUploadHint()
+        {
+            if (UploadDropHint != null) UploadDropHint.Visibility = Visibility.Collapsed;
         }
 
         private class DirLoadOutcome

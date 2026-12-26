@@ -145,4 +145,8 @@
   <data name="HostKeyRejectBtn" xml:space="preserve"><value>拒绝连接</value></data>
   <data name="HostKeyUpdateBtn" xml:space="preserve"><value>已核实换机，更新指纹并继续</value></data>
   <data name="SshHostKeyRejectedTip" xml:space="preserve"><value>连接已取消：服务器指纹未获信任（可点击重连再次尝试）</value></data>
+  <data name="SshDropUploadHintFormat" xml:space="preserve"><value>松开鼠标上传到：{0}</value></data>
+  <data name="SshDropNoFiles" xml:space="preserve"><value>没有可传输的有效文件（拖入的目录为空或不可读）</value></data>
+  <data name="SshDragOutDirTip" xml:space="preserve"><value>拖到桌面或本地文件夹请拖文件（整个远程文件夹可进入后，Ctrl/Shift 多选文件再一起拖出）</value></data>
+  <data name="SshDragPreparing" xml:space="preserve"><value>正在准备拖拽文件（下载到本地缓存）...</value></data>
 </root>

@@ -153,5 +153,9 @@ namespace LyRDM.Wpf
         public static string HostKeyRejectBtn => Get(nameof(HostKeyRejectBtn));
         public static string HostKeyUpdateBtn => Get(nameof(HostKeyUpdateBtn));
         public static string SshHostKeyRejectedTip => Get(nameof(SshHostKeyRejectedTip));
+        public static string SshDropUploadHintFormat => Get(nameof(SshDropUploadHintFormat));
+        public static string SshDropNoFiles => Get(nameof(SshDropNoFiles));
+        public static string SshDragOutDirTip => Get(nameof(SshDragOutDirTip));
+        public static string SshDragPreparing => Get(nameof(SshDragPreparing));
     }
 }

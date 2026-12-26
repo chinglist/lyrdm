@@ -145,4 +145,8 @@
   <data name="HostKeyRejectBtn" xml:space="preserve"><value>Reject</value></data>
   <data name="HostKeyUpdateBtn" xml:space="preserve"><value>Verified change - Update &amp; Connect</value></data>
   <data name="SshHostKeyRejectedTip" xml:space="preserve"><value>Connection canceled: server host key was not trusted (click Reconnect to try again)</value></data>
+  <data name="SshDropUploadHintFormat" xml:space="preserve"><value>Drop to upload to: {0}</value></data>
+  <data name="SshDropNoFiles" xml:space="preserve"><value>No transferable files found (the dropped folder is empty or unreadable)</value></data>
+  <data name="SshDragOutDirTip" xml:space="preserve"><value>Drag files to Desktop or a local folder (to move a whole remote folder, open it and Ctrl/Shift-select files)</value></data>
+  <data name="SshDragPreparing" xml:space="preserve"><value>Preparing drag files (downloading to local cache)...</value></data>
 </root>
