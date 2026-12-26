@@ -149,4 +149,13 @@
   <data name="SshDropNoFiles" xml:space="preserve"><value>No transferable files found (the dropped folder is empty or unreadable)</value></data>
   <data name="SshDragOutDirTip" xml:space="preserve"><value>Drag files to Desktop or a local folder (to move a whole remote folder, open it and Ctrl/Shift-select files)</value></data>
   <data name="SshDragPreparing" xml:space="preserve"><value>Preparing drag files (downloading to local cache)...</value></data>
+  <data name="SshDragPreparingTitleFormat" xml:space="preserve"><value>Preparing files for drag ({0})</value></data>
+  <data name="SshDragReadyTitle" xml:space="preserve"><value>Files ready to drag out</value></data>
+  <data name="SshDragPreparingPctFormat" xml:space="preserve"><value>Downloading to local cache... {0}%</value></data>
+  <data name="SshDragReleasedContinueFormat" xml:space="preserve"><value>Released; still preparing in background... {0}%</value></data>
+  <data name="SshDragHoldToTarget" xml:space="preserve"><value>⇢ Hold and drag to Desktop or a folder</value></data>
+  <data name="SshDragOpenCache" xml:space="preserve"><value>Open cache folder and drag manually</value></data>
+  <data name="SshDragProbeTip" xml:space="preserve"><value>Drag large files to a folder and release; download to that folder starts automatically</value></data>
+  <data name="SshOverwriteAskFormat" xml:space="preserve"><value>A file named "{0}" already exists in the target folder.&#x0A;Yes: replace after download completes (cancel keeps old file)&#x0A;No: keep both with a new name&#x0A;Cancel: skip this file</value></data>
+  <data name="SshOverwriteTitle" xml:space="preserve"><value>File already exists</value></data>
 </root>

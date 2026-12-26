@@ -149,4 +149,13 @@
   <data name="SshDropNoFiles" xml:space="preserve"><value>没有可传输的有效文件（拖入的目录为空或不可读）</value></data>
   <data name="SshDragOutDirTip" xml:space="preserve"><value>拖到桌面或本地文件夹请拖文件（整个远程文件夹可进入后，Ctrl/Shift 多选文件再一起拖出）</value></data>
   <data name="SshDragPreparing" xml:space="preserve"><value>正在准备拖拽文件（下载到本地缓存）...</value></data>
+  <data name="SshDragPreparingTitleFormat" xml:space="preserve"><value>正在准备拖拽文件（{0} 个）</value></data>
+  <data name="SshDragReadyTitle" xml:space="preserve"><value>文件已就绪，可直接拖出</value></data>
+  <data name="SshDragPreparingPctFormat" xml:space="preserve"><value>正在下载到本地缓存… {0}%</value></data>
+  <data name="SshDragReleasedContinueFormat" xml:space="preserve"><value>已松开鼠标，后台继续准备… {0}%</value></data>
+  <data name="SshDragHoldToTarget" xml:space="preserve"><value>⇢ 按住拖到桌面或目标文件夹</value></data>
+  <data name="SshDragOpenCache" xml:space="preserve"><value>打开缓存目录手动拖出</value></data>
+  <data name="SshDragProbeTip" xml:space="preserve"><value>大文件请先拖到目标文件夹松手，随后自动定位并直接下载到该目录</value></data>
+  <data name="SshOverwriteAskFormat" xml:space="preserve"><value>目标文件夹已存在同名文件“{0}”。&#x0A;点“是”：下载完成后替换（中途取消不影响旧文件）&#x0A;点“否”：自动改名保留两份&#x0A;点“取消”：跳过该文件</value></data>
+  <data name="SshOverwriteTitle" xml:space="preserve"><value>同名文件已存在</value></data>
 </root>

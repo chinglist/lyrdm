@@ -157,5 +157,14 @@ namespace LyRDM.Wpf
         public static string SshDropNoFiles => Get(nameof(SshDropNoFiles));
         public static string SshDragOutDirTip => Get(nameof(SshDragOutDirTip));
         public static string SshDragPreparing => Get(nameof(SshDragPreparing));
+        public static string SshDragPreparingTitleFormat => Get(nameof(SshDragPreparingTitleFormat));
+        public static string SshDragReadyTitle => Get(nameof(SshDragReadyTitle));
+        public static string SshDragPreparingPctFormat => Get(nameof(SshDragPreparingPctFormat));
+        public static string SshDragReleasedContinueFormat => Get(nameof(SshDragReleasedContinueFormat));
+        public static string SshDragHoldToTarget => Get(nameof(SshDragHoldToTarget));
+        public static string SshDragOpenCache => Get(nameof(SshDragOpenCache));
+        public static string SshDragProbeTip => Get(nameof(SshDragProbeTip));
+        public static string SshOverwriteAskFormat => Get(nameof(SshOverwriteAskFormat));
+        public static string SshOverwriteTitle => Get(nameof(SshOverwriteTitle));
     }
 }
