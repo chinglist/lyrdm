@@ -41,11 +41,31 @@ namespace LyRDM.Wpf
                 SshPwdRadio.IsChecked = !isKeyAuth;
                 RemarkBox.Text = existing.remark;
                 ConfirmBox.IsChecked = existing.confirmConnect;
+
+                _jumpEnabled = existing.jumpHostEnabled;
+                _jumpHost = existing.jumpHostHost ?? "";
+                _jumpPort = string.IsNullOrWhiteSpace(existing.jumpHostPort) ? "22" : existing.jumpHostPort;
+                _jumpUser = existing.jumpHostUser ?? "";
+                _jumpAuthType = string.Equals(existing.jumpHostAuthType, "key", StringComparison.OrdinalIgnoreCase) ? "key" : "password";
+                _jumpPassword = existing.jumpHostPassword ?? "";
+                _jumpKeyPath = existing.jumpHostKeyPath ?? "";
+                _jumpKeyPass = SecretProtector.Unprotect(existing.jumpHostKeyPass);
             }
 
             RefreshVisibility();
+            UpdateJumpHostSummary();
             InitPasswordEyes();
         }
+
+        // 跳板机配置在编辑窗口内先暂存，点主窗口“保存”才统一落盘（取消主窗口不会留下半截配置）
+        private bool _jumpEnabled;
+        private string _jumpHost = "";
+        private string _jumpPort = "22";
+        private string _jumpUser = "";
+        private string _jumpAuthType = "password";
+        private string _jumpPassword = "";
+        private string _jumpKeyPath = "";
+        private string _jumpKeyPass = "";
 
         private bool _pwdShown;
         private bool _keyPassShown;
@@ -160,6 +180,37 @@ namespace LyRDM.Wpf
             SshAuthPanel.Visibility = isSsh ? Visibility.Visible : Visibility.Collapsed;
             PasswordPanel.Visibility = isKey ? Visibility.Collapsed : Visibility.Visible;
             KeyPathPanel.Visibility = isKey ? Visibility.Visible : Visibility.Collapsed;
+            if (JumpHostPanel != null)
+                JumpHostPanel.Visibility = Visibility.Collapsed; // 跳板机跳转逻辑未接入前先隐藏入口；接入后改为 isSsh ? Visibility.Visible : Visibility.Collapsed
+        }
+
+        private void UpdateJumpHostSummary()
+        {
+            if (JumpHostSummaryText == null) return;
+            bool showActive = _jumpEnabled && !string.IsNullOrWhiteSpace(_jumpHost);
+            JumpHostSummaryText.Text = showActive
+                ? string.Format(Strings.JumpHostSetFormat, _jumpUser, _jumpHost, _jumpPort)
+                : Strings.JumpHostNotSet;
+            JumpHostSummaryText.Foreground = showActive
+                ? (Brush)FindResource("PrimaryBrush")
+                : (Brush)FindResource("SubTextBrush");
+        }
+
+        private void JumpHostSettingsBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var dlg = new JumpHostSettingsWindow(_jumpEnabled, _jumpHost, _jumpPort, _jumpUser,
+                _jumpAuthType, _jumpPassword, _jumpKeyPath, _jumpKeyPass) { Owner = this };
+            if (dlg.ShowDialog() != true) return;
+
+            _jumpEnabled = dlg.JumpEnabled;
+            _jumpHost = dlg.JumpHost;
+            _jumpPort = dlg.JumpPort;
+            _jumpUser = dlg.JumpUser;
+            _jumpAuthType = dlg.JumpAuthType;
+            _jumpPassword = dlg.JumpPassword;
+            _jumpKeyPath = dlg.JumpKeyPath;
+            _jumpKeyPass = dlg.JumpKeyPassPlain;
+            UpdateJumpHostSummary();
         }
 
         private void BrowseKeyBtn_Click(object sender, RoutedEventArgs e)
@@ -304,13 +355,28 @@ namespace LyRDM.Wpf
 
             var sshAuthType = useKey ? "key" : "password";
 
+            // 统一生成跳板机持久化字段（私钥口令用 DPAPI 加密，切回密码认证清空口令）
+            bool jumpUseKey = string.Equals(_jumpAuthType, "key", StringComparison.OrdinalIgnoreCase);
+            string jumpKeyPassEnc = jumpUseKey ? SecretProtector.Protect(_jumpKeyPass) : "";
+            Action<ConfigModel.Items> applyJumpHost = j =>
+            {
+                j.jumpHostEnabled = protocol == "ssh" && _jumpEnabled;
+                j.jumpHostHost = _jumpHost.Trim();
+                j.jumpHostPort = _jumpPort.Trim();
+                j.jumpHostUser = _jumpUser.Trim();
+                j.jumpHostAuthType = jumpUseKey ? "key" : "password";
+                j.jumpHostPassword = jumpUseKey ? "" : _jumpPassword;
+                j.jumpHostKeyPath = _jumpKeyPath.Trim();
+                j.jumpHostKeyPass = jumpKeyPassEnc;
+            };
+
             ConfigManager.UpdateConfig(cfg =>
             {
                 cfg.items = cfg.items ?? new System.Collections.Generic.List<ConfigModel.Items>();
 
                 if (_existing == null)
                 {
-                    cfg.items.Add(new ConfigModel.Items
+                    var created = new ConfigModel.Items
                     {
                         id = Guid.NewGuid(),
                         name = name,
@@ -323,7 +389,9 @@ namespace LyRDM.Wpf
                         sshKeyPass = keyPassEncrypted,
                         remark = remark,
                         confirmConnect = ConfirmBox.IsChecked == true
-                    });
+                    };
+                    applyJumpHost(created);
+                    cfg.items.Add(created);
                 }
                 else
                 {
@@ -343,6 +411,7 @@ namespace LyRDM.Wpf
                     target.sshKeyPass = keyPassEncrypted;
                     target.remark = remark;
                     target.confirmConnect = ConfirmBox.IsChecked == true;
+                    applyJumpHost(target);
                 }
             });
             DialogResult = true;

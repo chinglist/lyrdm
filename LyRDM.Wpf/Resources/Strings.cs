@@ -197,6 +197,14 @@ namespace LyRDM.Wpf
         public static string SshDragProbeTip => Get(nameof(SshDragProbeTip));
         public static string SshOverwriteAskFormat => Get(nameof(SshOverwriteAskFormat));
         public static string SshOverwriteTitle => Get(nameof(SshOverwriteTitle));
+        public static string JumpHostSectionTitle => Get(nameof(JumpHostSectionTitle));
+        public static string JumpHostNotSet => Get(nameof(JumpHostNotSet));
+        public static string JumpHostSetFormat => Get(nameof(JumpHostSetFormat));
+        public static string JumpHostSettingsBtn => Get(nameof(JumpHostSettingsBtn));
+        public static string JumpHostWindowTitle => Get(nameof(JumpHostWindowTitle));
+        public static string JumpHostWindowHeader => Get(nameof(JumpHostWindowHeader));
+        public static string JumpHostEnableLabel => Get(nameof(JumpHostEnableLabel));
+        public static string JumpHostEnableHint => Get(nameof(JumpHostEnableHint));
         // 在线编辑（本地编辑器 + 保存自动回传）
     }
 }

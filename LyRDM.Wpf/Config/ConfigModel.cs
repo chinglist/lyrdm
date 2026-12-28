@@ -37,6 +37,18 @@ namespace LyRDM.Wpf
             // SSH 私钥口令（Passphrase）的 DPAPI 密文 Base64（CurrentUser），未设置为空串，禁止明文保存
             public string sshKeyPass { get; set; } = "";
 
+            // 跳板机（单跳 A->B）：仅 SSH 使用；未启用时保留参数但不参与连接
+            public bool jumpHostEnabled { get; set; } = false;
+            public string jumpHostHost { get; set; } = "";
+            public string jumpHostPort { get; set; } = "22";
+            public string jumpHostUser { get; set; } = "";
+            // password / key
+            public string jumpHostAuthType { get; set; } = "password";
+            public string jumpHostPassword { get; set; } = "";
+            public string jumpHostKeyPath { get; set; } = "";
+            // 跳板机私钥口令的 DPAPI 密文 Base64
+            public string jumpHostKeyPass { get; set; } = "";
+
             public string remark { get; set; }
 
             // 连接项桌面缩略图路径（相对路径相对程序目录）

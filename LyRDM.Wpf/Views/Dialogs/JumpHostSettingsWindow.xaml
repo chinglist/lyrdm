@@ -1,0 +1,178 @@
+<Window x:Class="LyRDM.Wpf.JumpHostSettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:LyRDM.Wpf"
+        Title="{x:Static local:Strings.JumpHostWindowTitle}"
+        Width="420" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{StaticResource BgBrush}"
+        WindowStyle="None">
+    <Window.Resources>
+        <Style x:Key="JumpAuthToggleButton" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{StaticResource SubTextBrush}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" Background="Transparent" Padding="12,8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource PrimaryBtnBrush}"/>
+                                <Setter Property="Foreground" Value="{StaticResource AccentContrastBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource HoverTintBrush}"/>
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsChecked" Value="True"/>
+                                    <Condition Property="IsMouseOver" Value="True"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource PrimaryDarkBrush}"/>
+                            </MultiTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- 标题栏 -->
+            <Border Grid.Row="0" Background="{StaticResource HeaderBrush}" BorderBrush="{StaticResource HeaderBorderBrush}"
+                    BorderThickness="0,0,0,1" Padding="20,14"
+                    MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="TitleText" Text="{x:Static local:Strings.JumpHostWindowHeader}" FontSize="16" FontWeight="Bold"
+                               Foreground="White" VerticalAlignment="Center"/>
+                    <Button Grid.Column="1" Content="✕" Style="{StaticResource TitleBarCloseButton}" ToolTip="{x:Static local:Strings.Close}"
+                            Click="Cancel_Click"/>
+                </Grid>
+            </Border>
+
+            <!-- 表单 -->
+            <StackPanel Grid.Row="1" Margin="22,18,22,6">
+                <CheckBox x:Name="EnableCheck" Content="{x:Static local:Strings.JumpHostEnableLabel}"
+                          Foreground="{StaticResource TextBrush}" FontSize="13" FontWeight="SemiBold"
+                          Checked="EnableCheck_Changed" Unchecked="EnableCheck_Changed"/>
+                <TextBlock Text="{x:Static local:Strings.JumpHostEnableHint}" FontSize="11"
+                           Foreground="{StaticResource SubTextBrush}" TextWrapping="Wrap" Margin="18,4,0,14"/>
+
+                <Grid x:Name="FieldsPanel">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0">
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="96"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                <TextBlock Text="{x:Static local:Strings.HostAddress}" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="JumpHostBox" Style="{StaticResource FieldBox}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="{x:Static local:Strings.Port}" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="JumpPortBox" Style="{StaticResource FieldBox}" Text="22"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="{x:Static local:Strings.Username}" Style="{StaticResource FieldLabel}"/>
+                        <TextBox x:Name="JumpUserBox" Style="{StaticResource FieldBox}" Margin="0,0,0,12"/>
+
+                        <TextBlock Text="{x:Static local:Strings.SshAuthType}" Style="{StaticResource FieldLabel}"/>
+                        <Border Background="{StaticResource InputBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}"
+                                BorderThickness="1" CornerRadius="6" ClipToBounds="True" Margin="0,0,0,12">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <RadioButton x:Name="JumpPwdRadio" Grid.Column="0" Content="{x:Static local:Strings.SshAuthPassword}"
+                                             GroupName="JumpAuth" IsChecked="True" Style="{StaticResource JumpAuthToggleButton}"
+                                             Checked="JumpAuth_Checked"/>
+                                <RadioButton x:Name="JumpKeyRadio" Grid.Column="1" Content="{x:Static local:Strings.SshAuthKey}"
+                                             GroupName="JumpAuth" Style="{StaticResource JumpAuthToggleButton}"
+                                             Checked="JumpAuth_Checked"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- 密码认证 -->
+                        <StackPanel x:Name="JumpPasswordPanel">
+                            <TextBlock Text="{x:Static local:Strings.Password}" Style="{StaticResource FieldLabel}"/>
+                            <Grid Margin="0,0,0,10">
+                                <PasswordBox x:Name="JumpPwdBox" Style="{StaticResource FieldPassword}" Padding="10,4,36,4"/>
+                                <TextBox x:Name="JumpPwdPlainText" Style="{StaticResource FieldBox}" Padding="10,4,36,4" Visibility="Collapsed"/>
+                                <Button x:Name="JumpPwdEyeBtn" Style="{StaticResource EyeToggleButton}" HorizontalAlignment="Right"
+                                        VerticalAlignment="Center" Margin="0,0,4,0" Click="PasswordEye_Click">
+                                    <Grid Width="16" Height="16">
+                                        <Path Data="M1.5,8 C4.5,3.5 11.5,3.5 14.5,8 C11.5,12.5 4.5,12.5 1.5,8 Z" Stroke="#64748B" StrokeThickness="1.3" Fill="Transparent" Stretch="Uniform"/>
+                                        <Ellipse Width="4" Height="4" Fill="#64748B"/>
+                                        <Path x:Name="JumpPwdEyeSlash" Data="M2,2 L14,14" Stroke="#64748B" StrokeThickness="1.5" Stretch="Uniform"/>
+                                    </Grid>
+                                </Button>
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- 私钥认证 -->
+                        <StackPanel x:Name="JumpKeyPanel" Visibility="Collapsed">
+                            <TextBlock Text="{x:Static local:Strings.PrivateKeyFile}" Style="{StaticResource FieldLabel}"/>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="JumpKeyPathBox" Grid.Column="0" Style="{StaticResource FieldBox}"/>
+                                <Button Grid.Column="1" Content="{x:Static local:Strings.Browse}" Style="{StaticResource GhostButton}"
+                                        Margin="8,0,0,0" Padding="14,0" Click="BrowseKeyBtn_Click"/>
+                            </Grid>
+
+                            <TextBlock Text="{x:Static local:Strings.SshKeyPassLabel}" Style="{StaticResource FieldLabel}"/>
+                            <Grid Margin="0,0,0,6">
+                                <PasswordBox x:Name="JumpKeyPassBox" Style="{StaticResource FieldPassword}" Padding="10,4,36,4"/>
+                                <TextBox x:Name="JumpKeyPassPlainText" Style="{StaticResource FieldBox}" Padding="10,4,36,4" Visibility="Collapsed"/>
+                                <Button x:Name="JumpKeyPassEyeBtn" Style="{StaticResource EyeToggleButton}" HorizontalAlignment="Right"
+                                        VerticalAlignment="Center" Margin="0,0,4,0" Click="PasswordEye_Click">
+                                    <Grid Width="16" Height="16">
+                                        <Path Data="M1.5,8 C4.5,3.5 11.5,3.5 14.5,8 C11.5,12.5 4.5,12.5 1.5,8 Z" Stroke="#64748B" StrokeThickness="1.3" Fill="Transparent" Stretch="Uniform"/>
+                                        <Ellipse Width="4" Height="4" Fill="#64748B"/>
+                                        <Path x:Name="JumpKeyPassEyeSlash" Data="M2,2 L14,14" Stroke="#64748B" StrokeThickness="1.5" Stretch="Uniform"/>
+                                    </Grid>
+                                </Button>
+                            </Grid>
+                            <TextBlock Text="{x:Static local:Strings.SshKeyPassHint}" FontSize="11"
+                                       Foreground="{StaticResource SubTextBrush}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+
+            <!-- 底部按钮 -->
+            <Border Grid.Row="2" Background="{StaticResource BgBrush}" BorderBrush="{StaticResource CardBorderBrush}"
+                    BorderThickness="0,1,0,0" Padding="22,12">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="{x:Static local:Strings.Cancel}" Style="{StaticResource GhostButton}" Width="96" Click="Cancel_Click"/>
+                    <Button Content="{x:Static local:Strings.Save}" Style="{StaticResource PrimaryButton}" Width="96" Margin="12,0,0,0" Click="Ok_Click"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

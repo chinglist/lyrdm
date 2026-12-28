@@ -526,4 +526,4 @@
   
   
   
-</root>
+<data name="JumpHostSectionTitle" xml:space="preserve"><value>跳板机（SSH 跳转）</value></data><data name="JumpHostNotSet" xml:space="preserve"><value>未设置（直连目标服务器）</value></data><data name="JumpHostSetFormat" xml:space="preserve"><value>经 {0}@{1}:{2} 跳转</value></data><data name="JumpHostSettingsBtn" xml:space="preserve"><value>设置…</value></data><data name="JumpHostWindowTitle" xml:space="preserve"><value>跳板机设置</value></data><data name="JumpHostWindowHeader" xml:space="preserve"><value>跳板机（堡垒机）设置</value></data><data name="JumpHostEnableLabel" xml:space="preserve"><value>通过跳板机连接这台服务器</value></data><data name="JumpHostEnableHint" xml:space="preserve"><value>先连接跳板机，再由它转发到目标服务器（支持单跳 SSH，目标机与跳板机使用各自独立的账号凭据）。</value></data></root>
